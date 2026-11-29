@@ -9,14 +9,49 @@
   </head>
   <body>
     <header class="masthead">
-      <a href="#">Slope Studio</a
-      ><a href="#workspace">Open graph <span aria-hidden="true">↘</span></a>
+      <a class="brand" href="#"
+        >Slope Studio<span class="brand-mark" aria-hidden="true">∿</span></a
+      >
+      <nav>
+        <button id="history-open">Saved studies</button
+        ><a href="#workspace">Open workspace</a>
+      </nav>
     </header>
     <section class="title-page">
-      <h1>Slope<br />Studio<span class="title-dot">.</span></h1>
+      <canvas id="hero-relief" aria-hidden="true"></canvas>
+      <div class="hero-type">
+        <span class="eyebrow">Numerical optimization</span>
+        <h1>Slope<br /><em>Studio</em></h1>
+      </div>
       <div class="title-bottom">
-        <span>Gradient descent / Momentum / Adam</span
-        ><a href="#workspace" aria-label="Scroll to graph">↓</a>
+        <span>Gradient · Momentum · Adam · BFGS</span
+        ><button id="motion-toggle" aria-pressed="false">Pause motion</button
+        ><a href="#studies">Choose a study</a>
+      </div>
+    </section>
+    <section id="studies" class="studies" aria-label="Studies">
+      <div class="section-heading">
+        <h2>Studies</h2>
+        <span>Analytic functions &amp; observed data</span>
+      </div>
+      <div class="study-grid">
+        <button class="study-card valley-card" data-study="valley">
+          <span class="study-art contour-art" aria-hidden="true"></span
+          ><span class="study-category">Analytic benchmark</span
+          ><strong>Rosenbrock</strong><span>Curved valley · 2 variables</span>
+        </button>
+        <button class="study-card nist-card" data-study="adsorption">
+          <span class="study-art dot-art" aria-hidden="true"></span
+          ><span class="study-category">NIST observed data</span
+          ><strong>Adsorption</strong
+          ><span>14 observations · certified solution</span>
+        </button>
+        <button class="study-card ripple-card" data-study="ripples">
+          <span class="study-art ripple-art" aria-hidden="true"></span
+          ><span class="study-category">Nonconvex surface</span
+          ><strong>Ripples</strong
+          ><span>Local minima · oscillating curvature</span>
+        </button>
       </div>
     </section>
     <main id="workspace">
@@ -26,6 +61,10 @@
           ><span id="formula-display"></span>
         </div>
         <div class="toolbar">
+          <div class="view-tabs" role="group" aria-label="Surface view">
+            <button id="view-relief" aria-pressed="true">Relief</button
+            ><button id="view-contour" aria-pressed="false">Contours</button>
+          </div>
           <button id="analysis-open">Analysis</button
           ><button id="settings-open" aria-haspopup="dialog">
             Parameters <span aria-hidden="true">☷</span>
@@ -36,7 +75,16 @@
       <section id="result" hidden>
         <div class="graph-stage">
           <canvas
+            id="relief"
+            width="1440"
+            height="1040"
+            tabindex="0"
+            role="img"
+            aria-label="Three-dimensional sampled loss surface. Drag or use arrow keys to rotate; Home resets camera."
+          ></canvas>
+          <canvas
             id="landscape"
+            hidden
             width="1440"
             height="1040"
             tabindex="0"
@@ -44,7 +92,9 @@
             aria-label="Loss landscape. Click to choose a starting point; arrows adjust it and Enter runs."
           ></canvas>
           <div id="legend" class="legend"></div>
-          <span class="graph-instruction">Click to set start</span>
+          <span id="graph-instruction" class="graph-instruction"
+            >Drag to rotate · Home to reset</span
+          >
         </div>
         <div class="transport">
           <button id="play">Play</button
@@ -54,6 +104,7 @@
               <option value="gradient">Gradient descent</option>
               <option value="momentum">Momentum</option>
               <option value="adam">Adam</option>
+              <option value="bfgs">BFGS + line search</option>
             </select></label
           ><label class="scrubber"
             ><span class="sr-only">Iteration</span
@@ -74,6 +125,9 @@
         <div class="formula-row">
           <label
             >Function<select id="preset">
+              <option value="adsorption">
+                NIST adsorption / observed data
+              </option>
               <option value="valley">Rosenbrock valley</option>
               <option value="bowl">Anisotropic bowl</option>
               <option value="ripples">Rippled surface</option>
@@ -84,7 +138,7 @@
             >f(x, y)<input
               id="formula"
               spellcheck="false"
-              maxlength="1000"
+              maxlength="10000"
               required
           /></label>
         </div>
@@ -106,7 +160,7 @@
               step="any"
               required /></label
           ><label
-            >Learning rate<input
+            >First-order learning rate<input
               id="rate"
               type="number"
               min="0.000001"
@@ -190,8 +244,10 @@
           Gradient descent uses the raw gradient. Momentum uses v ← 0.9v + g.
           Adam uses β₁ = 0.9, β₂ = 0.999, bias correction, and ε = 10⁻⁸.
           Optional norm clipping applies before optimizer state updates;
-          recorded gradients remain unclipped. There is no stochastic sampling,
-          line search, or constraint projection.
+          recorded gradients remain unclipped. BFGS uses an inverse-Hessian
+          approximation and Armijo line search with an initial step of one; it
+          does not use the shared fixed rate or clipping. There is no stochastic
+          sampling or constraint projection.
         </p>
         <p>
           The surface is a 64 × 64 grid of cell-center samples with a
@@ -217,9 +273,30 @@
         aria-label="Optimizer loss histories"
       ></svg>
       <p class="hint">
-        Scale: sign(f) × log(1 + |f|). Shared learning rate across methods.
+        Scale: sign(f) × log(1 + |f|). First-order methods share a fixed rate;
+        BFGS chooses its step by line search.
       </p>
       <div id="comparison" class="scroll"></div>
+      <section id="nist-study" hidden>
+        <h3>Observed data</h3>
+        <svg
+          id="fit"
+          viewBox="0 0 520 280"
+          role="img"
+          aria-label="Observed NIST volumes and fitted adsorption curve"
+        ></svg>
+        <div id="fit-values" class="point"></div>
+        <p class="hint">
+          NIST Misra1a · x = b₁ / 100 · y = b₂ × 10,000. Objective = residual
+          sum of squares / 10,000. This is a numerical reference study.
+        </p>
+        <a
+          href="https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Misra1a.dat"
+          target="_blank"
+          rel="noreferrer"
+          >Original NIST data</a
+        >
+      </section>
       <h3>Selected point</h3>
       <p class="hint">
         Gradient tolerance checks stationarity, not whether the point is a
@@ -246,15 +323,29 @@
         <summary>Plot details</summary>
         <p id="surface-note" class="hint"></p>
         <p class="hint">
-          Arrow keys move the starting point by 1% of the plot span; Enter runs.
-          Trajectories outside the bounds are clipped.
+          In Contours, arrow keys move the starting point by 1% of the plot
+          span; Enter runs. Trajectories outside the bounds are clipped.
         </p>
       </details>
       <div class="file-actions">
+        <button id="keep">Keep study</button>
         <button id="png">Save plot PNG</button
         ><button id="export">Evidence JSON</button
         ><button id="csv">Trace CSV</button>
       </div>
+    </dialog>
+    <dialog id="history-panel" aria-labelledby="history-title">
+      <div class="panel-heading">
+        <h2 id="history-title">Saved studies</h2>
+        <button data-close="history-panel" aria-label="Close saved studies">
+          ×
+        </button>
+      </div>
+      <p class="hint">
+        Saved on this browser. Opening a study recomputes its results.
+      </p>
+      <div id="history-list"></div>
+      <p id="history-status" role="status"></p>
     </dialog>
   </body>
 </html>

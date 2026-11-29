@@ -1,4 +1,7 @@
+import { nistPreset } from "./nist.js";
+
 export const presets = {
+  adsorption: nistPreset,
   valley: {
     formula: "(1-x)^2 + 100*(y-x^2)^2",
     x: -1.2,
@@ -34,8 +37,8 @@ export const presets = {
 };
 export const example = { ...presets.valley, clip: 0, tolerance: 1e-6 };
 export function compile(source) {
-  if (typeof source !== "string" || source.length < 1 || source.length > 1000)
-    throw Error("Expression must contain 1–1,000 characters.");
+  if (typeof source !== "string" || source.length < 1 || source.length > 10000)
+    throw Error("Expression must contain 1–10,000 characters.");
   const tokens = [];
   let offset = 0;
   while (offset < source.length) {
@@ -51,7 +54,7 @@ export function compile(source) {
     tokens.push({ text: m[0], offset });
     offset += m[0].length;
   }
-  if (tokens.length > 300) throw Error("Use at most 300 tokens.");
+  if (tokens.length > 1500) throw Error("Use at most 1,500 tokens.");
   let position = 0;
   const nodes = [],
     variables = {};
@@ -64,7 +67,7 @@ export function compile(source) {
     position++;
   };
   const add = (op, args = [], extra = {}) => {
-    if (nodes.length >= 100) throw Error("Use at most 100 tape nodes.");
+    if (nodes.length >= 512) throw Error("Use at most 512 tape nodes.");
     nodes.push({ id: nodes.length, op, args, ...extra });
     return nodes.length - 1;
   };
@@ -334,6 +337,7 @@ export function validate(raw) {
   };
 }
 export function optimize(compiled, input, method) {
+  if (method === "bfgs") return optimizeBfgs(compiled, input);
   if (!["gradient", "momentum", "adam"].includes(method))
     throw Error("Unknown optimizer.");
   let x = input.x,
@@ -406,6 +410,112 @@ export function optimize(compiled, input, method) {
   }
   return { method, status, failure, trace };
 }
+export function optimizeBfgs(compiled, input) {
+  let point = [input.x, input.y],
+    h = [1, 0, 0, 1];
+  const trace = [];
+  let status = "Step budget reached",
+    failure = null,
+    evaluations = 0;
+  const at = (p) => {
+    evaluations++;
+    return evaluate(compiled, ...p);
+  };
+  let current;
+  try {
+    current = at(point);
+  } catch (error) {
+    return {
+      method: "bfgs",
+      status: "Numerical/domain stop",
+      failure: { message: error.message },
+      trace,
+      evaluations,
+    };
+  }
+  for (let iteration = 0; iteration <= input.steps; iteration++) {
+    const g = current.gradient;
+    trace.push({
+      iteration,
+      x: point[0],
+      y: point[1],
+      value: current.value,
+      dx: g[0],
+      dy: g[1],
+      norm: current.norm,
+      evaluations,
+    });
+    if (current.norm <= input.tolerance) {
+      status = "Gradient tolerance reached";
+      break;
+    }
+    if (iteration === input.steps) break;
+    let direction = [
+      -(h[0] * g[0] + h[1] * g[1]),
+      -(h[2] * g[0] + h[3] * g[1]),
+    ];
+    let slope = direction[0] * g[0] + direction[1] * g[1];
+    if (!Number.isFinite(slope) || slope >= 0) {
+      h = [1, 0, 0, 1];
+      direction = g.map((v) => -v);
+      slope = -(current.norm ** 2);
+    }
+    let alpha = 1,
+      next = null,
+      proposed = null,
+      backtracks = 0;
+    for (; backtracks < 40; backtracks++, alpha *= 0.5) {
+      proposed = point.map((v, i) => v + alpha * direction[i]);
+      if (proposed.some((v) => !Number.isFinite(v) || Math.abs(v) > 1e6))
+        continue;
+      if (proposed.every((v, i) => v === point[i])) continue;
+      try {
+        const candidate = at(proposed);
+        if (candidate.value <= current.value + 1e-4 * alpha * slope) {
+          next = candidate;
+          break;
+        }
+      } catch {
+        /* Invalid-domain trials are rejected without losing valid history. */
+      }
+    }
+    if (!next) {
+      status = "Line search stopped";
+      failure = {
+        iteration: iteration + 1,
+        message: "No Armijo step within 40 bounded trials.",
+      };
+      break;
+    }
+    const s = proposed.map((v, i) => v - point[i]),
+      y = next.gradient.map((v, i) => v - g[i]);
+    const sy = s[0] * y[0] + s[1] * y[1],
+      hy = [h[0] * y[0] + h[1] * y[1], h[2] * y[0] + h[3] * y[1]];
+    const threshold = 1e-12 * Math.hypot(...s) * Math.hypot(...y);
+    if (sy > Math.max(threshold, Number.MIN_VALUE)) {
+      const factor = (1 + (y[0] * hy[0] + y[1] * hy[1]) / sy) / sy;
+      const updated = h.map((v, k) => {
+        const i = Math.floor(k / 2),
+          j = k % 2;
+        return v + factor * s[i] * s[j] - (hy[i] * s[j] + s[i] * hy[j]) / sy;
+      });
+      h = updated.every(Number.isFinite) ? updated : [1, 0, 0, 1];
+    } else h = [1, 0, 0, 1];
+    trace.at(-1).acceptedStep = alpha;
+    trace.at(-1).backtracks = backtracks;
+    point = proposed;
+    current = next;
+  }
+  return {
+    method: "bfgs",
+    status,
+    failure,
+    trace,
+    evaluations,
+    contract:
+      "Inverse BFGS; Armijo c1=1e-4, initial step=1, at most 40 trials with step halving. Shared fixed rate and clipping apply only to first-order methods.",
+  };
+}
 export function surface(compiled, bounds, size = 64) {
   const [xmin, xmax, ymin, ymax] = bounds,
     values = [];
@@ -438,7 +548,7 @@ export function analyze(raw) {
   const { input, compiled } = validate(raw),
     initial = evaluate(compiled, input.x, input.y),
     check = numericalCheck(compiled, input.x, input.y),
-    runs = ["gradient", "momentum", "adam"].map((method) =>
+    runs = ["gradient", "momentum", "adam", "bfgs"].map((method) =>
       optimize(compiled, input, method),
     );
   return {

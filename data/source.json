@@ -1,0 +1,80 @@
+{
+  "retrieved_at_utc": "2026-11-29T17:46:55.263517+00:00",
+  "source_url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Misra1a.dat",
+  "sha256": "9d3194d537d9a6bbf92eb819504070923a1885d0191f40b6b3aaeedd130b98e2",
+  "classification": "Observed NIST data, 1978 monomolecular adsorption study",
+  "rows": 14,
+  "columns": [
+    "pressure",
+    "volume"
+  ],
+  "model": "b1 * (1 - exp(-b2 * pressure))",
+  "certified": {
+    "b1": 238.94212918,
+    "b2": 0.00055015643181,
+    "residual_sum_squares": 0.12455138894
+  },
+  "parameter_transform": {
+    "x": "b1 / 100",
+    "y": "b2 * 10000"
+  },
+  "loss": "sum of squared volume residuals / 10000",
+  "observations": [
+    [
+      77.6,
+      10.07
+    ],
+    [
+      114.9,
+      14.73
+    ],
+    [
+      141.1,
+      17.94
+    ],
+    [
+      190.8,
+      23.93
+    ],
+    [
+      239.9,
+      29.61
+    ],
+    [
+      289.0,
+      35.18
+    ],
+    [
+      332.8,
+      40.02
+    ],
+    [
+      378.4,
+      44.82
+    ],
+    [
+      434.8,
+      50.76
+    ],
+    [
+      477.3,
+      55.05
+    ],
+    [
+      536.8,
+      61.01
+    ],
+    [
+      593.1,
+      66.4
+    ],
+    [
+      689.1,
+      75.47
+    ],
+    [
+      760.0,
+      81.78
+    ]
+  ]
+}

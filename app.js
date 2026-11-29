@@ -5,9 +5,25 @@ import {
   numericalCheck,
   validate,
 } from "./core.js";
+import { Relief } from "./surface3d.js";
+import { nist } from "./nist.js";
 const $ = (id) => document.getElementById(id),
-  names = { gradient: "Gradient descent", momentum: "Momentum", adam: "Adam" },
-  colors = { gradient: "#a1e7cf", momentum: "#ffb780", adam: "#ded0ff" };
+  names = {
+    gradient: "Gradient descent",
+    momentum: "Momentum",
+    adam: "Adam",
+    bfgs: "BFGS",
+  },
+  colors = {
+    gradient: "#f4f4d6",
+    momentum: "#73d4c7",
+    adam: "#ee986b",
+    bfgs: "#efff77",
+  };
+const relief = new Relief($("relief")),
+  hero = new Relief($("hero-relief"), { hero: true });
+let view = "relief";
+let runGeneration = 0;
 let result = null,
   worker = null,
   timer = null,
@@ -58,31 +74,48 @@ function stop() {
   $("play").textContent = "Play";
 }
 function run() {
+  ++runGeneration;
   stop();
   worker?.terminate();
+  $("keep").textContent = "Keep study";
   $("result").setAttribute("aria-busy", "true");
-  for (const id of ["save", "export", "csv", "png", "play", "method", "step"])
+  for (const id of [
+    "keep",
+    "save",
+    "export",
+    "csv",
+    "png",
+    "play",
+    "method",
+    "step",
+  ])
     $(id).disabled = true;
   $("run").disabled = true;
   $("status").textContent = "Computing…";
-  worker = new Worker("./worker.js", { type: "module" });
-  worker.onmessage = ({ data }) => {
-    worker.terminate();
+  const activeWorker = new Worker("./worker.js", { type: "module" });
+  worker = activeWorker;
+  activeWorker.onmessage = ({ data }) => {
+    if (worker !== activeWorker) return;
+    activeWorker.terminate();
     worker = null;
     $("run").disabled = false;
     if (data.error) {
-      $("status").textContent = data.error;
+      $("result").setAttribute("aria-busy", "false");
+      $("status").textContent =
+        `Run failed: ${data.error}${result ? " Showing the previous completed study." : ""}`;
       return;
     }
     result = data.result;
     render();
   };
-  worker.onerror = () => {
-    worker?.terminate();
+  activeWorker.onerror = () => {
+    if (worker !== activeWorker) return;
+    activeWorker.terminate();
     worker = null;
     $("run").disabled = false;
+    $("result").setAttribute("aria-busy", "false");
     $("status").textContent =
-      "The numerical worker could not finish. Reload and retry.";
+      `The numerical worker could not finish. Reload and retry.${result ? " Showing the previous completed study." : ""}`;
   };
   const input = settings();
   $("preset").value =
@@ -92,16 +125,27 @@ function run() {
           JSON.stringify(input[field]) === JSON.stringify(value),
       ),
     ) || "custom";
-  worker.postMessage(input);
+  activeWorker.postMessage(input);
 }
 function selected() {
   return result.runs.find((r) => r.method === $("method").value);
 }
 function render() {
-  $("formula-display").textContent = result.input.formula;
+  $("formula-display").textContent = isNist()
+    ? "NIST Misra1a · monomolecular adsorption"
+    : result.input.formula;
   $("result").hidden = false;
   $("result").setAttribute("aria-busy", "false");
-  for (const id of ["save", "export", "csv", "png", "play", "method", "step"])
+  for (const id of [
+    "keep",
+    "save",
+    "export",
+    "csv",
+    "png",
+    "play",
+    "method",
+    "step",
+  ])
     $(id).disabled = false;
   $("status").textContent = "";
   $("legend").replaceChildren(
@@ -232,6 +276,67 @@ function renderPoint() {
   $("tape").replaceChildren(tape);
   drawLandscape();
   drawLoss();
+  relief.set(result, $("method").value, inspected);
+  hero.set(result, $("method").value, inspected);
+  drawFit();
+}
+function isNist() {
+  return result?.input.formula === presets.adsorption.formula;
+}
+function drawFit() {
+  $("nist-study").hidden = !isNist();
+  if (!isNist()) return;
+  const root = $("fit"),
+    b1 = inspected.x * 100,
+    b2 = inspected.y / 10000;
+  root.replaceChildren();
+  const px = (x) => 45 + (x / 800) * 450,
+    py = (y) => 240 - (y / 100) * 210;
+  for (let y = 0; y <= 100; y += 25)
+    root.append(
+      svg("line", { x1: 45, x2: 495, y1: py(y), y2: py(y), stroke: "#354938" }),
+      svg("text", { x: 35, y: py(y) + 4, "text-anchor": "end" }, String(y)),
+    );
+  root.append(
+    svg("polyline", {
+      points: Array.from(
+        { length: 101 },
+        (_, i) => `${px(i * 8)},${py(b1 * (1 - Math.exp(-b2 * i * 8)))}`,
+      ).join(" "),
+      fill: "none",
+      stroke: colors[$("method").value],
+      "stroke-width": 2,
+    }),
+  );
+  for (const [pressure, volume] of nist.observations)
+    root.append(
+      svg("circle", {
+        cx: px(pressure),
+        cy: py(volume),
+        r: 3.5,
+        fill: "#f3f0e2",
+        stroke: "#182b1c",
+        "stroke-width": 1,
+      }),
+    );
+  root.append(
+    svg(
+      "text",
+      { x: 260, y: 267, "text-anchor": "middle" },
+      "Pressure · source units",
+    ),
+  );
+  $("fit-values").replaceChildren(
+    ...[
+      ["b₁", b1],
+      ["b₂", b2],
+      ["Residual SSE", inspected.value * 10000],
+    ].map(([label, value]) => {
+      const d = el("div");
+      d.append(el("span", label), el("strong", value.toPrecision(9)));
+      return d;
+    }),
+  );
 }
 function graphBox() {
   const rect = $("landscape").getBoundingClientRect();
@@ -270,7 +375,7 @@ function drawLandscape() {
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
   } else {
-    ctx.fillStyle = "#17131e";
+    ctx.fillStyle = "#111714";
     ctx.fillRect(0, 0, box.width, box.height);
     const den = grid.min === null ? 1 : Math.log1p(grid.max - grid.min) || 1;
     const tone = (v) =>
@@ -282,7 +387,7 @@ function drawLandscape() {
     grid.values.forEach((v, i) => {
       const t = tone(v),
         c =
-          t === null ? [78, 76, 82] : [35 + 80 * t, 28 + 47 * t, 47 + 103 * t];
+          t === null ? [78, 76, 82] : [29 + 105 * t, 45 + 117 * t, 34 + 47 * t];
       pixels.data.set([...c.map(Math.round), 255], i * 4);
     });
     oc.putImageData(pixels, 0, 0);
@@ -293,7 +398,7 @@ function drawLandscape() {
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
     // Iso-loss lines from the sampled surface, interpolated within each grid cell.
-    ctx.strokeStyle = "#d2b7ee";
+    ctx.strokeStyle = "#e5f3bd";
     ctx.globalAlpha = 0.19;
     ctx.lineWidth = 0.7;
     for (let level = 0.08; level < 1; level += 0.075) {
@@ -411,7 +516,7 @@ function drawLandscape() {
   ctx.fillStyle = "#fff";
   ctx.fill();
   ctx.restore();
-  ctx.fillStyle = "#b2a3c1";
+  ctx.fillStyle = "#b2c1a3";
   ctx.font = "11px Consolas, monospace";
   ctx.textAlign = "center";
   for (let i = 0; i <= 4; i++)
@@ -508,7 +613,13 @@ $("form").addEventListener("submit", (e) => {
 });
 $("preset").addEventListener("change", () => {
   if ($("preset").value === "custom") return;
-  load({ ...example, ...presets[$("preset").value] });
+  const key = $("preset").value;
+  load({
+    ...example,
+    ...presets[key],
+    tolerance: key === "adsorption" ? 1e-10 : example.tolerance,
+  });
+  $("method").value = key === "adsorption" ? "bfgs" : "gradient";
   run();
 });
 $("method").addEventListener("change", setMethod);
@@ -584,7 +695,15 @@ $("export").addEventListener("click", () =>
     "slope-evidence.json",
     JSON.stringify(
       {
-        format: "slope-studio-evidence-v1",
+        format: "slope-studio-evidence-v2",
+        engine: "2.0.0",
+        source: isNist()
+          ? {
+              url: nist.source_url,
+              sha256: nist.sha256,
+              parameterTransform: nist.parameter_transform,
+            }
+          : { type: "Analytic benchmark or user expression" },
         ...result,
         inspection: { method: $("method").value, ...inspected },
       },
@@ -607,24 +726,26 @@ $("csv").addEventListener("click", () => {
   );
 });
 $("png").addEventListener("click", () =>
-  $("landscape").toBlob((blob) => {
+  $(view === "relief" ? "relief" : "landscape").toBlob((blob) => {
     if (blob) download("slope-landscape.png", blob, "image/png");
   }),
 );
 $("open").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", async () => {
   const file = $("file").files[0];
+  const generation = ++runGeneration;
   try {
     if (!file) return;
     if (file.size > 50000)
       throw Error("Experiment files must be at most 50 KB.");
     const input = validate(JSON.parse(await file.text())).input;
+    if (generation !== runGeneration) return;
     if (!Array.isArray(input.bounds) || input.bounds.length !== 4)
       throw Error("Expected experiment settings and four plot bounds.");
     load(input);
     run();
   } catch (error) {
-    $("status").textContent = error.message;
+    if (generation === runGeneration) $("status").textContent = error.message;
   } finally {
     $("file").value = "";
   }
@@ -632,6 +753,7 @@ $("file").addEventListener("change", async () => {
 for (const [button, panel] of [
   ["settings-open", "settings-panel"],
   ["analysis-open", "analysis-panel"],
+  ["history-open", "history-panel"],
 ]) {
   $(button).onclick = () => $(panel).showModal();
 }
@@ -667,5 +789,151 @@ $("form").addEventListener("submit", () => closePanel($("settings-panel")));
 new ResizeObserver(() => {
   if (result) drawLandscape();
 }).observe($("landscape"));
+for (const mode of ["relief", "contour"])
+  $("view-" + mode).onclick = () => {
+    view = mode;
+    $("relief").hidden = mode !== "relief";
+    $("landscape").hidden = mode !== "contour";
+    $("view-relief").setAttribute("aria-pressed", String(mode === "relief"));
+    $("view-contour").setAttribute("aria-pressed", String(mode === "contour"));
+    $("graph-instruction").textContent =
+      mode === "relief"
+        ? "Drag to rotate · Home to reset"
+        : "Click to set start · Enter to run";
+    if (mode === "relief") relief.draw();
+    else drawLandscape();
+  };
+for (const card of document.querySelectorAll("[data-study]"))
+  card.onclick = () => {
+    load({
+      ...example,
+      ...presets[card.dataset.study],
+      tolerance:
+        card.dataset.study === "adsorption" ? 1e-10 : example.tolerance,
+    });
+    $("method").value =
+      card.dataset.study === "adsorption" ? "bfgs" : "gradient";
+    run();
+    $("workspace").scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  };
+const HISTORY = "slope-studies-v2";
+function readHistory() {
+  try {
+    const items = JSON.parse(localStorage.getItem(HISTORY) || "[]");
+    return Array.isArray(items) ? items.slice(0, 12) : [];
+  } catch {
+    return [];
+  }
+}
+async function inputDigest(input) {
+  const bytes = new TextEncoder().encode(JSON.stringify(input));
+  return Array.from(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (x) => x.toString(16).padStart(2, "0"),
+  ).join("");
+}
+function showHistory() {
+  $("history-status").textContent = "";
+  const items = readHistory();
+  $("history-list").replaceChildren();
+  if (!items.length)
+    $("history-list").append(
+      el("p", "No saved studies. Keep a completed run from Analysis.", "hint"),
+    );
+  for (const entry of items) {
+    if (!entry || typeof entry !== "object" || typeof entry.digest !== "string")
+      continue;
+    const button = el("button", undefined, "history-card");
+    const formula = entry.input?.formula || "";
+    const preview =
+      formula === presets.adsorption.formula
+        ? "14 observations · monomolecular adsorption"
+        : formula.length > 120
+          ? formula.slice(0, 120) + "…"
+          : formula;
+    button.append(
+      el("strong", entry.name || "Custom study"),
+      el("span", entry.createdAt),
+      el("span", preview),
+    );
+    button.onclick = async () => {
+      const generation = ++runGeneration;
+      try {
+        const input = validate(entry.input).input;
+        const digest = await inputDigest(input);
+        if (generation !== runGeneration) return;
+        if (digest !== entry.digest)
+          throw Error("Stored study failed its integrity check.");
+        load(input);
+        run();
+        closePanel($("history-panel"));
+        $("workspace").scrollIntoView();
+      } catch (error) {
+        if (generation === runGeneration)
+          $("history-status").textContent = error.message;
+      }
+    };
+    $("history-list").append(button);
+  }
+}
+$("keep").onclick = async () => {
+  if (!result || worker) return;
+  const snapshot = structuredClone(result.input);
+  try {
+    const digest = await inputDigest(snapshot),
+      items = readHistory().filter((x) => x.digest !== digest);
+    const key = Object.keys(presets).find(
+      (k) => presets[k].formula === snapshot.formula,
+    );
+    items.unshift({
+      input: snapshot,
+      digest,
+      createdAt: new Date().toISOString(),
+      engine: "2.0.0",
+      name:
+        key === "adsorption"
+          ? "NIST adsorption"
+          : key === "valley"
+            ? "Rosenbrock"
+            : key || "Custom study",
+    });
+    localStorage.setItem(HISTORY, JSON.stringify(items.slice(0, 12)));
+    showHistory();
+    $("keep").textContent = "Study saved";
+  } catch {
+    $("keep").textContent = "Storage unavailable";
+  }
+};
+$("history-open").addEventListener("click", showHistory);
+let heroVisible = true,
+  moving = !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  lastFrame = 0;
+const motionButton = $("motion-toggle");
+motionButton.textContent = moving ? "Pause motion" : "Motion off";
+motionButton.setAttribute("aria-pressed", String(!moving));
+motionButton.onclick = () => {
+  moving = !moving;
+  motionButton.textContent = moving ? "Pause motion" : "Resume motion";
+  motionButton.setAttribute("aria-pressed", String(!moving));
+};
+new IntersectionObserver((entries) => {
+  heroVisible = entries[0].isIntersecting;
+}).observe($("hero-relief"));
+function drift(time) {
+  if (moving && heroVisible && !document.hidden && time - lastFrame > 80) {
+    hero.yaw = -0.63 + Math.sin(time / 14000) * 0.16;
+    hero.draw();
+    lastFrame = time;
+  }
+  requestAnimationFrame(drift);
+}
+requestAnimationFrame(drift);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stop();
+});
 load(example);
 run();

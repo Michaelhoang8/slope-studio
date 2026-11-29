@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checked_at_utc": "2026-11-29T18:24:10.913735+00:00",
+  "original_source_sha256": "9d3194d537d9a6bbf92eb819504070923a1885d0191f40b6b3aaeedd130b98e2",
+  "observations": 14,
+  "trace_points_compared": 1528,
+  "maximum_scaled_error": 8.657489872568314e-16,
+  "certified_parameter_agreement": true,
+  "scope": "Independent Python formulas and original NIST observations; all four methods' full traces checked, with BFGS compared to certified fit."
+}

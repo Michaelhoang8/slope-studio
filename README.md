@@ -1,73 +1,65 @@
 # Slope Studio
 
-A two-variable automatic-differentiation and optimization workbench. Compile an expression into an inspectable reverse-mode tape, compare its gradients with central differences, and trace gradient descent, momentum, and Adam across the same sampled loss surface.
+A numerical optimization workbench with an inspectable differentiation engine, four optimizers, and a reproducible fit to real NIST measurements. Rotate a sampled loss surface, follow an optimizer, and inspect the calculation behind any point.
 
-![Slope Studio workbench](docs/workbench.png)
+![Running Slope Studio with its computed Rosenbrock surface](docs/screenshots/01-title.jpg)
 
-The selected optimizer trace has a soft glow and a ring around its inspected point. Sampled surface colors, contours, and grid are cached per experiment and canvas size for scrubbing; path and point overlays still reflect the selected trace. New experiments fade in, and drawers animate in both directions while preserving native modal focus behavior. These transitions respect reduced-motion preferences.
-
-## Run
-
-Python 3.10+ serves the local page; a modern browser performs the numerical work in a Web Worker. Node 22+ is needed only for development checks. There are no installed runtime dependencies or remote services.
+## Try it
 
 ```sh
 python run.py --port 8000
 ```
 
-Open http://127.0.0.1:8000. The loopback server exposes only five static assets. Experiments are local and ephemeral until saved; **Open experiment** restores a downloaded settings file.
+Open **http://127.0.0.1:8000**. Python 3.10+ and a modern browser suffice. No runtime packages, accounts, API keys, or network requests are required. Node 22+ is used for checks.
 
-## Explore
+1. Choose **Adsorption** to fit 14 observed pressure/volume measurements from NIST's Misra1a reference dataset.
+2. Select **BFGS + line search**, move the iteration slider to its final point, and open **Analysis** for the fitted curve and all four optimizer histories.
+3. **Parameters** changes the expression and start. **Contours** supports pointer/keyboard placement of the start; **Relief** supports camera rotation.
+4. **Keep study** stores validated settings locally. Reopening checks their SHA-256 digest and recomputes. Download settings, complete evidence JSON, trace CSV, or the computed canvas as PNG.
 
-Scroll from the title to the full-screen graph. Open **Parameters** to choose Rosenbrock's valley, an anisotropic quadratic, a rippled nonconvex surface, or a stationary saddle. Edit the expression, starting coordinates, shared learning rate, and step budget. Optional controls set gradient norm clipping, gradient tolerance, and plot bounds.
+## In practice
 
-Run all three optimizers, select one, and scrub or play its trace. At each valid point, inspect the loss, raw gradient, finite-difference diagnostic, and every forward value/local derivative/adjoint in the tape. Click the landscape to start another experiment; keyboard arrows adjust the start by 1% of the displayed span and Enter runs it.
+These are screenshots from the running application during the [documented browser checks](docs/validation/browser-qa.md), not mockups.
 
-Use **Analysis** for the loss-history chart, comparison table, derivative tape, and exports. Save experiment settings from **Parameters**. Export complete evidence JSON or all optimizer traces as CSV, and save the landscape plot as PNG. [Example settings](docs/example.json) and [example landscape](docs/example-landscape.png) are included.
+![NIST adsorption, BFGS at iteration 24](docs/screenshots/02-nist-relief.jpg)
 
-The default Rosenbrock study starts at (-1.2, 1), uses a learning rate of 0.002, and runs 1,000 updates without clipping. Final losses are approximately 0.07069474 for gradient descent, 1.7678e-8 for momentum, and 3.99461913 for Adam. All three hit the step budget. This shared-rate comparison is not a tuned benchmark or a universal ranking of optimizers.
+![Observed volumes, fitted curve and recovered parameters](docs/screenshots/04-observed-data-fit.jpg)
 
-## Expression and derivative engine
+The recorded BFGS run reached gradient tolerance in **24 updates / 26 objective-and-gradient evaluations**: b1 = `238.942129189`, b2 = `0.000550156431781`, residual sum of squares = `0.124551388944`. Compare the certified values in the [unaltered NIST file](data/Misra1a.dat). First-order methods share a fixed rate; BFGS uses line search. This is not a universally tuned optimizer ranking.
 
-Supported grammar: x/y, decimal/scientific numeric constants, `+ - * /`, parentheses, integer literal powers `^0` through `^8`, and `sin`, `cos`, `exp`, `log`, `sqrt`. Unary minus has conventional precedence: `-x^2` means `-(x^2)`. Arbitrary code, variable exponents, implicit multiplication, and other functions are rejected.
+More runtime views: [comparison](docs/screenshots/03-comparison.jpg), [contours](docs/screenshots/05-contours.jpg), [domain error](docs/screenshots/06-domain-error.jpg), [mobile](docs/screenshots/07-mobile.jpg).
 
-The compiler creates a topologically ordered tape and reuses one node per variable. Forward evaluation records values and local derivatives. Reverse accumulation seeds the output adjoint with one and adds each outgoing contribution to its input, so repeated uses such as `x*x+x*y+x` correctly accumulate at x. The tape displays those intermediate values and adjoints at the selected trace point.
+## Engineering scope
 
-Central differences independently probe each coordinate with `h = 1e-5 * max(1, abs(coordinate))`. The diagnostic reports absolute error in the export and scaled error in the interface, divided by `max(1, abs(automatic), abs(numerical))`. Invalid neighboring probes are explicitly unavailable. Finite differences are approximate and can suffer cancellation; their agreement is diagnostic, not a proof of correctness.
+| Component                | Implemented behavior                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Expression engine        | Bounded parser, reverse-mode tape, accumulated shared-variable derivatives, explicit domain failures; no eval                    |
+| Optimizers               | Gradient descent, momentum, Adam, inverse BFGS with bounded Armijo search and curvature safeguards                               |
+| Scientific workflow      | Five studies, observed-data fit, persisted input snapshots, deterministic recomputation, complete trace exports                  |
+| Visualization            | Original Canvas 3D height field, contours, trajectories, observed-versus-fitted curve, derivative inspection                     |
+| Independent verification | Python reads the original observations and checks all **1,528** adsorption trace points; BFGS compared with NIST's certified fit |
+| Local boundary           | Allowlisted loopback server, restrictive CSP, local fonts, Web Worker computation, bounded imports                               |
 
-## Optimizer contract
+[Numerical contract](docs/NUMERICS.md) · [Architecture and interview walkthrough](docs/ARCHITECTURE.md)
 
-All methods use the same starting point, rate, stopping tolerance, budget, and optional clipping setting. There is no stochastic sampling, line search, or constraint projection.
+## Job grounding
 
-- Gradient descent: `point -= rate * gradient`.
-- Momentum: `velocity = 0.9 * velocity + gradient`, then `point -= rate * velocity`.
-- Adam: first/second moment decay 0.9/0.999, bias correction at each update, and epsilon 1e-8 outside the square root.
+Requirements were informed by Synopsys' **R&D Engineering, Sr Engineer — Python Software Developer**, Paris, job **19000**, posted **October 4, 2026**: scientific routines, workflow state, reliability, testing, and user-facing components. [Primary posting](https://careers.synopsys.com/en/job/paris/r-and-d-engineering-sr-engineer-biomechanical-software-f-m/44408/101580799808) · [requirements mapping](docs/job-source.json).
 
-When enabled, norm clipping scales the gradient before optimizer state updates. Recorded gradients and gradient-tolerance checks use the raw derivative. Trace index zero is the initial point; a budget of N updates permits N+1 valid points. Domain/arithmetic failures retain the valid prefix and record the failed proposed point separately. Coordinate-bound failures likewise preserve valid history.
+This is an independent portfolio implementation. The senior role is a technical stretch. The project uses JavaScript for its engine and Python for verification; it does not claim employer affiliation, clinical validation, or C++ implementation.
 
-“Gradient tolerance reached” means stationarity only. The saddle preset `x^2-y^2` at (0,0) stops immediately with zero gradient; this is not a minimum. Runs may converge to local minima, oscillate, diverge, or stop at an invalid domain.
-
-References: [Stanford's backpropagation example](https://cs231n.stanford.edu/slides/2025/lecture_4.pdf) and [Kingma & Ba's Adam paper](https://arxiv.org/abs/1412.6980).
-
-## Plots and numerical boundaries
-
-The landscape uses 64×64 cell-center loss samples. Colors and interpolated contour lines scale by `log(1 + value - sampled_minimum)`; this is not an exact contour reconstruction or a computed global minimum. Undefined cells are gray. Paths use actual trace coordinates and clip at the selected plot bounds; out-of-view point counts are reported. The loss-history vertical axis uses `sign(f)*log(1+abs(f))`, allowing negative losses without silently dropping them.
-
-Expressions: at most 1,000 characters, 300 tokens, 100 tape nodes, and 32 parser nesting levels. Constant magnitude is at most 1e6. Starting coordinates and plot bounds stay within ±100; each plot axis spans at least 0.01. Rate 1e-6–1; budget 1–2,000 integer updates; clip 0–10,000 (zero disables); tolerance 1e-12–1. Imported settings are limited to 50 KB and validated before populating controls.
-
-Values and local/reverse derivatives must remain finite with magnitude at most 1e100. Proposed optimizer coordinates beyond ±1e6 stop the run. log requires a positive input; division by zero fails. sqrt at zero is allowed as a surface value but rejected for gradient evaluation because its local derivative is infinite—even if a larger algebraic expression could simplify to a differentiable function. Integer power zero has value one and derivative zero, including at zero. Arithmetic uses JavaScript binary64.
-
-Saved settings and exported traces reflect the last completed experiment, not unsubmitted form edits. Evidence also includes the selected optimizer point, its tape, and its numerical checks. Plot playback is user-initiated; no background optimization continues after the worker completes.
-
-## Verification
+## Verify
 
 ```sh
 node --test
 npm run check
 python -m unittest discover -s tests -v
+node scripts/benchmark.mjs
+python scripts/verify_nist.py
 ```
 
-Twelve JavaScript tests and one HTTP-boundary test cover shared-variable accumulation, precedence, function derivatives, 300 symbolic Rosenbrock gradient checks, 200 independently differentiated composed-expression checks, finite-difference boundary failures, exact quadratic descent recurrence, momentum/Adam updates, clipping, stationary saddles, numerical/domain stops, sampling, bounds, and reproducibility. CI runs Node 22/24 on Linux and Node 24 on Windows.
+**18 JavaScript tests and eight Python tests**, plus independent Python reconciliation. Coverage includes derivative identities, exact optimizer updates, invalid-domain trials, stationary saddles, bounded search termination, parser limits, certified-fit agreement, projection geometry, HTTP boundaries, and rejection of incomplete evidence. CI runs Node 22/24 on Linux and Node 24 on Windows.
 
-Browser validation exercised playback, optimizer/iteration selection, numerical checks and tape inspection, the stationary saddle, keyboard/pointer starting points, domain-error feedback, all exports, and saved-setting import. A separate Python analytic-gradient replay reproduced all 3,003 default trace points and CSV values; the original PNG export was verified as 720×520 pixels. The redesigned canvas now exports at its current viewport size and device pixel ratio (capped at 2), with responsive contour rendering. The redesign was checked at desktop and 390-pixel mobile widths, including drawer focus/Escape, parameter submission, iteration selection, and stable graph position while recomputing.
+[Retained benchmark](docs/validation/benchmark.json) · [Independent result](docs/validation/nist-verification.json) · [Data provenance and notices](THIRD_PARTY.md)
 
-`core.js` owns compilation, differentiation, optimizers, and sampling; `worker.js` isolates numerical work; `app.js` renders safe text, canvas/SVG plots, and inspectable evidence. `run.py` is a small allowlisted loopback server with a restrictive content-security policy.
+The observed dataset is small by design: certified values make it useful for numerical validation. The other four studies are analytic examples.
