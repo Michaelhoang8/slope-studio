@@ -42,11 +42,11 @@ More runtime views: [comparison](docs/screenshots/03-comparison.jpg), [contours]
 | Independent verification | Python reads the original observations and checks all **1,528** adsorption trace points; BFGS compared with NIST's certified fit |
 | Local boundary           | Allowlisted loopback server, restrictive CSP, local fonts, Web Worker computation, bounded imports                               |
 
-[Numerical contract](docs/NUMERICS.md) Â· [Architecture and interview walkthrough](docs/ARCHITECTURE.md)
+[Numerical contract](docs/NUMERICS.md) · [Architecture and interview walkthrough](docs/ARCHITECTURE.md)
 
 ## Job grounding
 
-Requirements were informed by Synopsys' **R&D Engineering, Sr Engineer â€” Python Software Developer**, Paris, job **19000**, posted **October 4, 2026**: scientific routines, workflow state, reliability, testing, and user-facing components. [Primary posting](https://careers.synopsys.com/en/job/paris/r-and-d-engineering-sr-engineer-biomechanical-software-f-m/44408/101580799808) Â· [requirements mapping](docs/job-source.json).
+Requirements were informed by Synopsys' **R&D Engineering, Sr Engineer — Python Software Developer**, Paris, job **19000**, posted **October 4, 2026**: scientific routines, workflow state, reliability, testing, and user-facing components. [Primary posting](https://careers.synopsys.com/en/job/paris/r-and-d-engineering-sr-engineer-biomechanical-software-f-m/44408/101580799808) · [requirements mapping](docs/job-source.json).
 
 This is an independent portfolio implementation. The senior role is a technical stretch. The project uses JavaScript for its engine and Python for verification; it does not claim employer affiliation, clinical validation, or C++ implementation.
 
@@ -62,6 +62,6 @@ python scripts/verify_nist.py
 
 **18 JavaScript tests and eight Python tests**, plus independent Python reconciliation. Coverage includes derivative identities, exact optimizer updates, invalid-domain trials, stationary saddles, bounded search termination, parser limits, certified-fit agreement, projection geometry, HTTP boundaries, and rejection of incomplete evidence. CI runs Node 22/24 on Linux and Node 24 on Windows.
 
-[Retained benchmark](docs/validation/benchmark.json) Â· [Independent result](docs/validation/nist-verification.json) Â· [Data provenance and notices](THIRD_PARTY.md)
+[Retained benchmark](docs/validation/benchmark.json) · [Independent result](docs/validation/nist-verification.json) · [Data provenance and notices](THIRD_PARTY.md)
 
 The observed dataset is small by design: certified values make it useful for numerical validation. The other four studies are analytic examples.

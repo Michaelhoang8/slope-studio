@@ -1,6 +1,6 @@
-# Browser verification â€” 2026-11-29
+# Browser verification — 2026-11-29
 
-Executed against the running local app at `http://127.0.0.1:8891/`, using the connected Chromium in-app browser. Screenshots are actual JPEG captures, with no compositing or generated interface content. Temporary viewport overrides exercised the 1280Ã—900 and 390Ã—844 breakpoints; the normal browser size was restored afterward. Scrollbars reduce the content width.
+Executed against the running local app at `http://127.0.0.1:8891/`, using the connected Chromium in-app browser. Screenshots are actual JPEG captures, with no compositing or generated interface content. Temporary viewport overrides exercised the 1280×900 and 390×844 breakpoints; the normal browser size was restored afterward. Scrollbars reduce the content width.
 
 | Check | Observed result |
 | --- | --- |
@@ -15,7 +15,7 @@ Executed against the running local app at `http://127.0.0.1:8891/`, using the co
 | Stationary saddle | All four methods report gradient tolerance at zero updates; explanation states this is not proof of a minimum |
 | Evidence export | Downloaded JSON parsed independently; format v2 and four stationary-saddle traces verified |
 | CSV export | Actual browser download contains 1,528 adsorption trace rows and all four methods |
-| PNG export | Actual downloaded file has PNG signature and 375Ã—530 canvas dimensions for the tested mobile layout |
+| PNG export | Actual downloaded file has PNG signature and 375×530 canvas dimensions for the tested mobile layout |
 | Browser console | No captured warnings or errors after these workflows |
 
 The local-history digest, numerical formulas and reduced-motion branches also receive source review; this session did not emulate a changed operating-system motion preference. Automated numerical and HTTP results are retained separately. Screenshots were taken throughout the rebuild; later small wording and history-label refinements may differ from an early capture.
