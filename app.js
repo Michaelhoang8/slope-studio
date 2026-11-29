@@ -517,7 +517,7 @@ function drawLandscape() {
   ctx.fill();
   ctx.restore();
   ctx.fillStyle = "#b2c1a3";
-  ctx.font = "11px Consolas, monospace";
+  ctx.font = "12px Manrope, sans-serif";
   ctx.textAlign = "center";
   for (let i = 0; i <= 4; i++)
     ctx.fillText(
@@ -937,3 +937,8 @@ document.addEventListener("visibilitychange", () => {
 });
 load(example);
 run();
+document.fonts.ready.then(() => {
+  drawLandscape();
+  relief.draw();
+  hero.draw();
+});

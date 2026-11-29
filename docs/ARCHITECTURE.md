@@ -4,6 +4,8 @@ A run terminates any prior worker, disables result actions, and submits a settin
 
 surface3d.js is an original Canvas triangle renderer, separate from the derivative engine. app.js draws contours, fits and loss history, safe-text tables and native dialog drawers. Fonts are bundled locally.
 
+The complete interface, including study selection, uses dark forest surfaces. Manrope covers controls and plotted labels; Instrument Serif supplies display titles. Their publisher OFL notices and exact font hashes are in `assets/fonts/`. Canvas labels redraw after the local fonts load. Theme changes do not alter derivative evaluation, objective sampling, optimization traces or NIST data.
+
 ## State
 
 Unsubmitted form edits do not alter the last completed result or its exports. Experiment JSON contains settings. Evidence JSON adds traces, sampled values, compiled tape, selected-point checks, engine version and observed-data provenance. CSV contains every valid trace point. PNG contains the current computed canvas.

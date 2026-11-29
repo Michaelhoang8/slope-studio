@@ -1,79 +1,90 @@
 {
   "type": "Actual connected-browser JPEG screenshots",
   "app": "http://127.0.0.1:8891/",
-  "captured_during": "2026-11-29 rebuild and browser QA",
+  "captured_during": "2026-11-29 dark-theme CUA recapture",
+  "edited": false,
   "files": [
     {
       "file": "docs/screenshots/01-title.jpg",
-      "saved_at_utc": "2026-11-29T18:04:41.335107+00:00",
       "dimensions": [
         1265,
-        889
+        712
       ],
-      "sha256": "f7742ce917b7177734f12b304afcde15cfcca119fd978e8a519e60646e221b88"
+      "bytes": 73816,
+      "sha256": "94b862b6cafd2584ec8be419868ee8f2aacda66f817321747ac6ba7ce2ab9c80"
     },
     {
       "file": "docs/screenshots/02-nist-relief.jpg",
-      "saved_at_utc": "2026-11-29T18:11:02.721769+00:00",
       "dimensions": [
-        1265,
-        889
+        1425,
+        990
       ],
-      "sha256": "6f5e72601900b10a9af39630b9afc3d96bd65fe1baae51c485e31a5fe2d68a3d"
+      "bytes": 59827,
+      "sha256": "0432bb1738760902338e3ac7dcc6ac155f55ce57946caca3809bd479bd5cb4b5"
     },
     {
       "file": "docs/screenshots/03-comparison.jpg",
-      "saved_at_utc": "2026-11-29T18:05:08.063761+00:00",
       "dimensions": [
-        1265,
-        889
+        1425,
+        990
       ],
-      "sha256": "cc460bcf2f6415479ac02d5a647a6beaf847e626a319a1049a712bd673079f83"
+      "bytes": 52686,
+      "sha256": "6de1d7190b5346b13610602121fe2091dc0490a6734a83b6790fcbe40ca5b616"
     },
     {
       "file": "docs/screenshots/04-observed-data-fit.jpg",
-      "saved_at_utc": "2026-11-29T18:05:14.278255+00:00",
       "dimensions": [
-        1265,
-        889
+        1425,
+        990
       ],
-      "sha256": "5e54e7bf5fea2af6aae24b81c369b45293d81d262e669f4ce8bf5234010bb903"
+      "bytes": 56556,
+      "sha256": "f6207d3954bbe540cc055aaaa5efcddb6dd1e433725bd09f832a6a7f31283b33"
     },
     {
       "file": "docs/screenshots/05-contours.jpg",
-      "saved_at_utc": "2026-11-29T18:09:55.415377+00:00",
       "dimensions": [
-        1265,
-        889
+        1425,
+        990
       ],
-      "sha256": "3d47f7d4c1ddfb055cffed849286be371f3e3a922736bbdf27cd3fd59121af95"
+      "bytes": 68071,
+      "sha256": "619d28016342d602810723aa8afa133bd269ac3a2e8605a4111cea1fc9c7da2f"
     },
     {
       "file": "docs/screenshots/06-domain-error.jpg",
-      "saved_at_utc": "2026-11-29T18:10:26.000221+00:00",
       "dimensions": [
-        1265,
-        889
+        1425,
+        990
       ],
-      "sha256": "9861637d170ea7d7b8b964a55da1daf28356bf2c50092ca91356def167ebec0d"
+      "bytes": 68615,
+      "sha256": "7f974b310d68f1a817ac2cd6a43bdd7c30f45560d54eb82c067885e28ff8c461"
     },
     {
       "file": "docs/screenshots/07-mobile.jpg",
-      "saved_at_utc": "2026-11-29T18:11:52.033584+00:00",
       "dimensions": [
         375,
         812
       ],
-      "sha256": "f30966d5e12312eb6e1f19886b0c3affe98b2960c143236cafcb09fccc51b8ad"
+      "bytes": 25156,
+      "sha256": "d11fa7fd44c9c36020cecacbea984623d63449d1debd0cae77d711db0b376c93"
     },
     {
       "file": "docs/screenshots/08-mobile-parameters.jpg",
-      "saved_at_utc": "2026-11-29T18:11:19.835245+00:00",
       "dimensions": [
         375,
         812
       ],
-      "sha256": "9e4bf0ece10de73bda11f99b65c7763a27065ed9cf7f4bb5562c50791b719000"
+      "bytes": 29745,
+      "sha256": "0700560f8c4a4bf3610687cbce5ce35a133313f379497b938241fe8309d79df6"
+    },
+    {
+      "file": "docs/screenshots/09-studies.jpg",
+      "dimensions": [
+        1265,
+        712
+      ],
+      "bytes": 50126,
+      "sha256": "0ac3caa8c69f3f0aa4bf2f0fddcdffca09f196b0755a0dad5a4f19c2d9ad12e8"
     }
-  ]
+  ],
+  "theme_validation_sha256_lf": "942033b379c6086da459edeaa17aae6966d8022615b19dff4d629f20b227ef1d"
 }

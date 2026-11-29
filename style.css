@@ -192,8 +192,8 @@ canvas:focus-visible {
 }
 .studies {
   padding: 65px 5vw 80px;
-  background: #edf1e9;
-  color: #1b261e;
+  background: #141e18;
+  color: #edf0e7;
 }
 .section-heading {
   display: flex;
@@ -210,7 +210,7 @@ canvas:focus-visible {
 }
 .section-heading > span {
   font-size: 14px;
-  color: #5d695e;
+  color: #a5b1a6;
 }
 .study-grid {
   display: grid;
@@ -222,20 +222,20 @@ canvas:focus-visible {
   overflow: hidden;
   min-height: 300px;
   text-align: left;
-  background: #fff;
-  color: #19251c;
-  border: 1px solid #cdd5c9;
+  background: #1d2a21;
+  color: #edf0e7;
+  border: 1px solid #425542;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-end;
   padding: 26px;
-  box-shadow: 0 12px 32px #24351e0b;
+  box-shadow: 0 12px 32px #03080324;
 }
 .study-card:hover {
   transform: translateY(-6px);
-  background: #fff;
+  background: #27372a;
   border-color: #69805f;
   box-shadow: 0 22px 45px #24351e18;
 }
@@ -243,7 +243,7 @@ canvas:focus-visible {
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #53634f;
+  color: #afc4a4;
   z-index: 1;
 }
 .study-card strong {
@@ -256,7 +256,7 @@ canvas:focus-visible {
 .study-card > span:last-child {
   font-size: 14px;
   z-index: 1;
-  color: #5a6557;
+  color: #b7c6ae;
 }
 .study-art {
   position: absolute;
@@ -269,7 +269,7 @@ canvas:focus-visible {
   background: repeating-radial-gradient(
     ellipse at 55% 40%,
     transparent 0 10px,
-    #6b855c55 11px 12px,
+    #b4d29a77 11px 12px,
     transparent 13px 18px
   );
   transform: perspective(260px) rotateX(28deg) rotateZ(-22deg);
@@ -278,10 +278,10 @@ canvas:focus-visible {
 }
 .nist-card,
 .nist-card:hover {
-  background: #e5f2a5;
+  background: #2e3b21;
 }
 .dot-art {
-  background: radial-gradient(circle, #355027 2px, transparent 3px) 0 0/17px
+  background: radial-gradient(circle, #c6e992 2px, transparent 3px) 0 0/17px
     17px;
   clip-path: polygon(
     0 90%,
@@ -303,7 +303,7 @@ canvas:focus-visible {
 }
 .ripple-card,
 .ripple-card:hover {
-  background: #e7d4c7;
+  background: #382b25;
 }
 .ripple-art {
   width: 155px;
@@ -569,8 +569,8 @@ select {
   gap: 20px;
 }
 #formula {
-  font-family: monospace;
-  font-size: 13px;
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
 }
 .controls {
   display: grid;
