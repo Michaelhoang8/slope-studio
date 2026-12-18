@@ -42,13 +42,9 @@ More runtime views: [comparison](docs/screenshots/03-comparison.jpg), [contours]
 | Independent verification | Python reads the original observations and checks all **1,528** adsorption trace points; BFGS compared with NIST's certified fit |
 | Local boundary           | Allowlisted loopback server, restrictive CSP, local fonts, Web Worker computation, bounded imports                               |
 
-[Numerical contract](docs/NUMERICS.md) · [Architecture and interview walkthrough](docs/ARCHITECTURE.md)
+[Numerical contract](docs/NUMERICS.md)
 
 ## Job grounding
-
-Requirements were informed by Synopsys' **R&D Engineering, Sr Engineer — Python Software Developer**, Paris, job **19000**, posted **October 4, 2026**: scientific routines, workflow state, reliability, testing, and user-facing components. [Primary posting](https://careers.synopsys.com/en/job/paris/r-and-d-engineering-sr-engineer-biomechanical-software-f-m/44408/101580799808) · [requirements mapping](docs/job-source.json).
-
-This is an independent portfolio implementation. The senior role is a technical stretch. The project uses JavaScript for its engine and Python for verification; it does not claim employer affiliation, clinical validation, or C++ implementation.
 
 ## Verify
 

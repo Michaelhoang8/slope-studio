@@ -26,4 +26,4 @@ Demonstrate Adsorption's final BFGS step and fitted curve. Explain parameter sca
 
 A concrete debugging example: at the coordinate boundary, a tiny proposal rounded back to the same point and initially passed Armijo through floating-point equality. Rejecting unchanged proposals produces a bounded search stop. A retained test checks finite history and bounded evaluations.
 
-Describe its scope as a browser-based two-variable workbench and local verifier, rather than a clinical product or production employer system.
+Describe its scope as a browser-based two-variable workbench and local verifier, rather than a clinical product or production production system.
