@@ -44,8 +44,6 @@ More runtime views: [comparison](docs/screenshots/03-comparison.jpg), [contours]
 
 [Numerical contract](docs/NUMERICS.md)
 
-## Job grounding
-
 ## Verify
 
 ```sh
