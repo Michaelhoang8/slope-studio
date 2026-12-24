@@ -1,6 +1,6 @@
 # Browser verification — dark theme, 2026-11-29
 
-Parent CUA exercised the running app at http://127.0.0.1:8891/. These nine JPEGs are actual browser captures. The opening and study-picker views used a 1280×720 viewport; numerical desktop views used 1440×1000. Mobile used a 390×844 viewport with a 375px document and no horizontal page overflow. Exact emitted image dimensions differ with scrollbar/capture scaling and are recorded in screenshots.json.
+Browser review exercised the running app at http://127.0.0.1:8891/. These nine JPEGs are actual browser captures. The opening and study-picker views used a 1280×720 viewport; numerical desktop views used 1440×1000. Mobile used a 390×844 viewport with a 375px document and no horizontal page overflow. Exact emitted image dimensions differ with scrollbar/capture scaling and are recorded in screenshots.json.
 
 | Check | Observed result |
 | --- | --- |

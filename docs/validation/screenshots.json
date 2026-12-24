@@ -1,7 +1,7 @@
 {
   "type": "Actual connected-browser JPEG screenshots",
   "app": "http://127.0.0.1:8891/",
-  "captured_during": "2026-11-29 dark-theme CUA recapture",
+  "captured_during": "2026-11-29 dark-theme browser recapture",
   "edited": false,
   "files": [
     {
@@ -86,5 +86,5 @@
       "sha256": "0ac3caa8c69f3f0aa4bf2f0fddcdffca09f196b0755a0dad5a4f19c2d9ad12e8"
     }
   ],
-  "theme_validation_sha256_lf": "942033b379c6086da459edeaa17aae6966d8022615b19dff4d629f20b227ef1d"
+  "theme_validation_sha256_lf": "1aaf81109b692fff0c56e6e95f269ea85b58dc0006a370e2b85e14c231e4d07c"
 }

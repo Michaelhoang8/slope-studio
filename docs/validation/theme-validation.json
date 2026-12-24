@@ -23,5 +23,5 @@
     "nist.js": "bdaa89be3869d74b65c5c517655bc0997288883151b1e2d0321f7157ce0b2bb2",
     "worker.js": "13f2628d6085daacc98a32887fe7e476dfb3f8c3550bb8cbdc79acfa1fe72f26"
   },
-  "browser_review": "Parent CUA dark-theme recapture passed: nine actual JPEGs, local fonts loaded, mobile overflow and explicit invalid-domain recovery checked. Earlier exports/history remain separately documented."
+  "browser_review": "Browser dark-theme recapture passed: nine actual JPEGs, local fonts loaded, mobile overflow and explicit invalid-domain recovery checked. Earlier exports/history remain separately documented."
 }
