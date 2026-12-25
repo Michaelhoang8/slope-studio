@@ -20,12 +20,18 @@ ASSETS.update(
         "/surface3d.js": ("surface3d.js", "text/javascript"),
     }
 )
-for name in [
-    "InstrumentSerif-Regular.ttf",
-    "InstrumentSerif-Italic.ttf",
-    "Manrope[wght].ttf",
-]:
-    ASSETS["/assets/fonts/" + name] = ("assets/fonts/" + name, "font/ttf")
+ASSETS["/digits"] = ("digits/index.html", "text/html")
+for name in ["Playpen.woff2", "Andika400.woff2", "Andika700.woff2"]:
+    ASSETS["/assets/fonts/" + name] = ("assets/fonts/" + name, "font/woff2")
+APP_RULES = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; "
+    "frame-ancestors 'none'; base-uri 'none'; connect-src 'none'"
+)
+# The reading page is one closed file: everything it needs is inside it, and it can't fetch anything.
+PAGE_RULES = (
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+    "img-src data:; font-src data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -52,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; connect-src 'none'",
+            PAGE_RULES if asset and asset[0].startswith("digits/") else APP_RULES,
         )
         self.end_headers()
         if self.command != "HEAD":

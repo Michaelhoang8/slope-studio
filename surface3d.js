@@ -18,14 +18,13 @@ export function project(x, y, z, yaw, tilt) {
   ];
 }
 export class Relief {
-  constructor(canvas, { hero = false } = {}) {
+  constructor(canvas) {
     this.canvas = canvas;
-    this.hero = hero;
     this.yaw = -0.63;
     this.tilt = 0.65;
     this.resize = new ResizeObserver(() => this.draw());
     this.resize.observe(canvas);
-    if (!hero) {
+    {
       let start = null;
       canvas.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
@@ -85,10 +84,7 @@ export class Relief {
     ctx.scale(dpr, dpr);
     const grid = this.result.surface,
       size = grid.size,
-      scale = Math.min(
-        w * (this.hero ? 0.28 : 0.25),
-        h * (this.hero ? 0.37 : 0.25),
-      );
+      scale = Math.min(w * 0.29, h * 0.29);
     const cx = w * 0.5,
       cy = h * 0.62,
       yaw = this.yaw,
@@ -97,31 +93,19 @@ export class Relief {
       const p = project(x, y, z, yaw, tilt);
       return [cx + p[0] * scale, cy + p[1] * scale, p[2]];
     };
-    ctx.fillStyle = "#111714";
-    ctx.fillRect(0, 0, w, h);
-    const halo = ctx.createRadialGradient(
-      cx,
-      cy,
-      0,
-      cx,
-      cy,
-      Math.max(w, h) * 0.55,
-    );
-    halo.addColorStop(0, "#283429");
-    halo.addColorStop(1, "#111714");
-    ctx.fillStyle = halo;
+    ctx.fillStyle = "#d9ebfb";
     ctx.fillRect(0, 0, w, h);
     ctx.save();
     ctx.translate(cx, cy + scale * 0.57);
     ctx.scale(1, 0.26);
     const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, scale * 1.8);
-    shadow.addColorStop(0, "#020604cc");
-    shadow.addColorStop(1, "#02060400");
+    shadow.addColorStop(0, "#14171f55");
+    shadow.addColorStop(1, "#14171f00");
     ctx.fillStyle = shadow;
     ctx.fillRect(-scale * 2, -scale * 2, scale * 4, scale * 4);
     ctx.restore();
     ctx.lineWidth = 0.6;
-    ctx.strokeStyle = "#bcd6b019";
+    ctx.strokeStyle = "#1b46b522";
     for (let i = -5; i <= 5; i++)
       for (const axis of [0, 1]) {
         const a = screen(axis ? i * 0.4 : -2, axis ? -2 : i * 0.4, -0.06),
@@ -141,7 +125,7 @@ export class Relief {
       return z === null ? null : { p: screen(...world), world, z };
     });
     const faces = [];
-    const stride = this.hero ? 2 : 1;
+    const stride = 1;
     for (let row = 0; row < size - stride; row += stride)
       for (let col = 0; col < size - stride; col += stride) {
         const a = row * size + col;
@@ -166,16 +150,16 @@ export class Relief {
         ],
         length = Math.hypot(...normal) || 1;
       const shade =
-        0.48 +
-        0.52 *
+        0.66 +
+        0.4 *
           Math.max(
             0,
             (-0.4 * normal[0] - 0.5 * normal[1] + 0.77 * normal[2]) / length,
           );
       const rgb = [
-        (100 + 146 * z) * shade,
-        (123 + 100 * z) * shade,
-        (55 + 72 * z) * shade,
+        (70 + 185 * z) * shade,
+        (150 + 40 * z) * shade,
+        (235 - 200 * z) * shade,
       ].map(Math.round);
       ctx.beginPath();
       ctx.moveTo(...vs[0].p.slice(0, 2));
@@ -184,7 +168,7 @@ export class Relief {
       ctx.closePath();
       ctx.fillStyle = `rgb(${rgb})`;
       ctx.fill();
-      ctx.strokeStyle = `rgba(232,247,156,${0.05 + 0.14 * z})`;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
       ctx.lineWidth = 0.45;
       ctx.stroke();
     }
@@ -198,10 +182,10 @@ export class Relief {
     const inside = (p) =>
       p.x >= xmin && p.x <= xmax && p.y >= ymin && p.y <= ymax;
     const colors = {
-      gradient: "#f4f4d6",
-      momentum: "#73d4c7",
-      adam: "#ee986b",
-      bfgs: "#efff77",
+      gradient: "#14171f",
+      momentum: "#1b46b5",
+      adam: "#d8202b",
+      bfgs: "#0c8a4d",
     };
     for (const run of this.result.runs) {
       ctx.beginPath();
@@ -217,29 +201,20 @@ export class Relief {
         pen = true;
       }
       ctx.strokeStyle = colors[run.method];
-      ctx.globalAlpha = run.method === this.selected ? 0.65 : 0.22;
-      ctx.lineWidth = run.method === this.selected ? 2.4 : 1;
+      ctx.globalAlpha = run.method === this.selected ? 1 : 0.4;
+      ctx.lineWidth = run.method === this.selected ? 5 : 2;
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
     if (this.point && inside(this.point)) {
       const p = position(this.point);
-      ctx.shadowColor = "#f5ff9c";
-      ctx.shadowBlur = 15;
-      ctx.fillStyle = "#f5ff9c";
+      ctx.fillStyle = colors[this.selected];
       ctx.beginPath();
-      ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);
+      ctx.arc(p[0], p[1], 9, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = "#f5ff9c66";
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], 10, 0, Math.PI * 2);
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 4;
       ctx.stroke();
-    }
-    if (!this.hero) {
-      ctx.fillStyle = "#a5b1a6";
-      ctx.font = "13px Manrope, sans-serif";
-      ctx.fillText("Height: log(1 + loss − sampled minimum)", 24, h - 23);
     }
   }
 }

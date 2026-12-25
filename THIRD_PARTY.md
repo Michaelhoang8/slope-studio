@@ -12,10 +12,14 @@ Retrieved 2026-11-29. Raw data/Misra1a.dat is unchanged: SHA-256 9d3194d537d9a6b
 
 NIST supplies data as a public service without warranties; its linked source terms apply. The dataset is not relicensed as project code. The transformed representation and application are not NIST products; no endorsement is implied.
 
+## Handwritten digits
+
+MNIST, by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, made from NIST Special Databases 1 and 3. `digits/exam.bin` holds 261 of its 10,000 test pictures, unchanged. The full set isn't kept here.
+
 ## Fonts
 
-Instrument Serif regular/italic and Manrope variable are unmodified assets from the official Google Fonts repository. SIL Open Font License files are retained beside them. assets/fonts/sources.json records upstream URLs, Git blob IDs and downloaded hashes.
+Playpen Sans and Andika, under the SIL Open Font License. The licence files sit beside the fonts.
 
-## Visuals
+## Pictures
 
-The renderer, study-card artwork and layout are project code. No reference-site illustrations were incorporated. Repository screenshots show this application running and are not generated promotional mockups.
+The drawing code and the layout are this project's own. The pictures in the README are of the pages running.

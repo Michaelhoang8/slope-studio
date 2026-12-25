@@ -9,19 +9,25 @@ import { Relief } from "./surface3d.js";
 import { nist } from "./nist.js";
 const $ = (id) => document.getElementById(id),
   names = {
-    gradient: "Gradient descent",
-    momentum: "Momentum",
-    adam: "Adam",
-    bfgs: "BFGS",
+    gradient: "Straight downhill",
+    momentum: "Keep rolling",
+    adam: "Watch your step",
+    bfgs: "Read the land",
   },
   colors = {
-    gradient: "#f4f4d6",
-    momentum: "#73d4c7",
-    adam: "#ee986b",
-    bfgs: "#efff77",
+    gradient: "#14171f",
+    momentum: "#1b46b5",
+    adam: "#d8202b",
+    bfgs: "#0c8a4d",
   };
-const relief = new Relief($("relief")),
-  hero = new Relief($("hero-relief"), { hero: true });
+const ENDINGS = {
+  "Step budget reached": "Ran out of steps.",
+  "Numerical/domain stop": "Walked off the edge of the sums.",
+  "Gradient tolerance reached": "Found level ground.",
+  "Coordinate bound reached": "Wandered miles away.",
+  "Line search stopped": "Couldn’t find a lower step.",
+};
+const relief = new Relief($("relief"));
 let view = "relief";
 let runGeneration = 0;
 let result = null,
@@ -77,7 +83,7 @@ function run() {
   ++runGeneration;
   stop();
   worker?.terminate();
-  $("keep").textContent = "Keep study";
+  $("keep").textContent = "Keep this one";
   $("result").setAttribute("aria-busy", "true");
   for (const id of [
     "keep",
@@ -91,7 +97,7 @@ function run() {
   ])
     $(id).disabled = true;
   $("run").disabled = true;
-  $("status").textContent = "Computing…";
+  $("status").textContent = "Working it out";
   const activeWorker = new Worker("./worker.js", { type: "module" });
   worker = activeWorker;
   activeWorker.onmessage = ({ data }) => {
@@ -102,7 +108,7 @@ function run() {
     if (data.error) {
       $("result").setAttribute("aria-busy", "false");
       $("status").textContent =
-        `Run failed: ${data.error}${result ? " Showing the previous completed study." : ""}`;
+        `That didn’t work: ${data.error}${result ? " This is still the last one." : ""}`;
       return;
     }
     result = data.result;
@@ -115,7 +121,7 @@ function run() {
     $("run").disabled = false;
     $("result").setAttribute("aria-busy", "false");
     $("status").textContent =
-      `The numerical worker could not finish. Reload and retry.${result ? " Showing the previous completed study." : ""}`;
+      `It stopped partway. Reload the page and try again.${result ? " This is still the last one." : ""}`;
   };
   const input = settings();
   $("preset").value =
@@ -132,7 +138,7 @@ function selected() {
 }
 function render() {
   $("formula-display").textContent = isNist()
-    ? "NIST Misra1a · monomolecular adsorption"
+    ? "Fitting a curve to 14 real measurements"
     : result.input.formula;
   $("result").hidden = false;
   $("result").setAttribute("aria-busy", "false");
@@ -160,7 +166,9 @@ function render() {
   const table = el("table"),
     head = el("tr");
   head.append(
-    ...["Optimizer", "Final loss", "Gradient norm"].map((x) => el("th", x)),
+    ...["Walker", "How low it got", "How steep it still is"].map((x) =>
+      el("th", x),
+    ),
   );
   const thead = el("thead");
   thead.append(head);
@@ -173,7 +181,7 @@ function render() {
     name.append(
       el(
         "small",
-        `${r.status} · ${last.iteration} updates${r.failure ? " · " + r.failure.message : ""}`,
+        `${last.iteration} steps. ${ENDINGS[r.status] ?? r.status}${r.failure ? " " + r.failure.message : ""}`,
       ),
     );
     row.append(name, el("td", fmt(last.value)), el("td", fmt(last.norm)));
@@ -202,15 +210,15 @@ function renderPoint() {
     checks: numericalCheck(result.compiled, point.x, point.y),
   };
   $("iteration").textContent =
-    `${point.iteration} / ${selected().trace.at(-1).iteration}`;
+    `Step ${point.iteration} of ${selected().trace.at(-1).iteration}`;
   $("point").replaceChildren(
     ...[
-      ["x", point.x],
-      ["y", point.y],
-      ["Loss", point.value],
-      ["∂f/∂x", point.dx],
-      ["∂f/∂y", point.dy],
-      ["Gradient norm", point.norm],
+      ["Across", point.x],
+      ["Up the map", point.y],
+      ["Height", point.value],
+      ["Slope across", point.dx],
+      ["Slope up the map", point.dy],
+      ["How steep", point.norm],
     ].map(([label, value]) => {
       const block = el("div");
       block.append(el("span", label), el("strong", fmt(value)));
@@ -220,7 +228,7 @@ function renderPoint() {
   const checkTable = el("table"),
     checkHead = el("tr");
   checkHead.append(
-    ...["Axis", "Automatic", "Central difference", "Scaled error"].map((x) =>
+    ...["Way", "Worked backwards", "Measured", "Difference"].map((x) =>
       el("th", x),
     ),
   );
@@ -245,14 +253,9 @@ function renderPoint() {
   const tape = el("table"),
     head = el("tr");
   head.append(
-    ...[
-      "Node",
-      "Operation",
-      "Inputs",
-      "Forward value",
-      "Local derivatives",
-      "Adjoint",
-    ].map((x) => el("th", x)),
+    ...["Line", "Sum", "Uses", "Comes to", "Slopes", "Blame"].map((x) =>
+      el("th", x),
+    ),
   );
   const th = el("thead");
   th.append(head);
@@ -277,7 +280,6 @@ function renderPoint() {
   drawLandscape();
   drawLoss();
   relief.set(result, $("method").value, inspected);
-  hero.set(result, $("method").value, inspected);
   drawFit();
 }
 function isNist() {
@@ -294,7 +296,7 @@ function drawFit() {
     py = (y) => 240 - (y / 100) * 210;
   for (let y = 0; y <= 100; y += 25)
     root.append(
-      svg("line", { x1: 45, x2: 495, y1: py(y), y2: py(y), stroke: "#354938" }),
+      svg("line", { x1: 45, x2: 495, y1: py(y), y2: py(y), stroke: "#a9cdf0" }),
       svg("text", { x: 35, y: py(y) + 4, "text-anchor": "end" }, String(y)),
     );
   root.append(
@@ -305,7 +307,7 @@ function drawFit() {
       ).join(" "),
       fill: "none",
       stroke: colors[$("method").value],
-      "stroke-width": 2,
+      "stroke-width": 5,
     }),
   );
   for (const [pressure, volume] of nist.observations)
@@ -313,24 +315,20 @@ function drawFit() {
       svg("circle", {
         cx: px(pressure),
         cy: py(volume),
-        r: 3.5,
-        fill: "#f3f0e2",
-        stroke: "#182b1c",
+        r: 6,
+        fill: "#ffb81c",
+        stroke: "#14171f",
         "stroke-width": 1,
       }),
     );
   root.append(
-    svg(
-      "text",
-      { x: 260, y: 267, "text-anchor": "middle" },
-      "Pressure · source units",
-    ),
+    svg("text", { x: 260, y: 267, "text-anchor": "middle" }, "Pressure"),
   );
   $("fit-values").replaceChildren(
     ...[
       ["b₁", b1],
       ["b₂", b2],
-      ["Residual SSE", inspected.value * 10000],
+      ["Total miss, squared", inspected.value * 10000],
     ].map(([label, value]) => {
       const d = el("div");
       d.append(el("span", label), el("strong", value.toPrecision(9)));
@@ -375,7 +373,7 @@ function drawLandscape() {
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
   } else {
-    ctx.fillStyle = "#111714";
+    ctx.fillStyle = "#d9ebfb";
     ctx.fillRect(0, 0, box.width, box.height);
     const den = grid.min === null ? 1 : Math.log1p(grid.max - grid.min) || 1;
     const tone = (v) =>
@@ -387,7 +385,9 @@ function drawLandscape() {
     grid.values.forEach((v, i) => {
       const t = tone(v),
         c =
-          t === null ? [78, 76, 82] : [29 + 105 * t, 45 + 117 * t, 34 + 47 * t];
+          t === null
+            ? [200, 200, 205]
+            : [70 + 185 * t, 150 + 40 * t, 235 - 200 * t];
       pixels.data.set([...c.map(Math.round), 255], i * 4);
     });
     oc.putImageData(pixels, 0, 0);
@@ -398,9 +398,9 @@ function drawLandscape() {
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
     // Iso-loss lines from the sampled surface, interpolated within each grid cell.
-    ctx.strokeStyle = "#e5f3bd";
-    ctx.globalAlpha = 0.19;
-    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = "#fff";
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1.4;
     for (let level = 0.08; level < 1; level += 0.075) {
       ctx.beginPath();
       for (let row = 0; row < grid.size - 1; row++)
@@ -471,16 +471,13 @@ function drawLandscape() {
   }
   for (const r of result.runs) {
     ctx.strokeStyle = colors[r.method];
-    ctx.lineWidth = r.method === $("method").value ? 2.4 : 1.5;
+    ctx.lineWidth = r.method === $("method").value ? 5.5 : 2.5;
     ctx.globalAlpha = r.method === $("method").value ? 1 : 0.65;
     ctx.beginPath();
     r.trace.forEach((p, i) =>
       i ? ctx.lineTo(px(p.x), py(p.y)) : ctx.moveTo(px(p.x), py(p.y)),
     );
-    ctx.shadowColor = colors[r.method];
-    ctx.shadowBlur = r.method === $("method").value ? 7 : 0;
     ctx.stroke();
-    ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;
   const glow = ctx.createRadialGradient(
@@ -506,18 +503,18 @@ function drawLandscape() {
   ctx.globalAlpha = 1;
   ctx.fillStyle = colors[$("method").value];
   ctx.beginPath();
-  ctx.arc(px(inspected.x), py(inspected.y), 5, 0, Math.PI * 2);
+  ctx.arc(px(inspected.x), py(inspected.y), 10, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(px(result.input.x), py(result.input.y), 3, 0, Math.PI * 2);
-  ctx.fillStyle = "#fff";
+  ctx.arc(px(result.input.x), py(result.input.y), 7, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffb81c";
   ctx.fill();
   ctx.restore();
-  ctx.fillStyle = "#b2c1a3";
-  ctx.font = "12px Manrope, sans-serif";
+  ctx.fillStyle = "#14171f";
+  ctx.font = "700 16px Andika, sans-serif";
   ctx.textAlign = "center";
   for (let i = 0; i <= 4; i++)
     ctx.fillText(
@@ -536,7 +533,7 @@ function drawLandscape() {
     (p) => p.x < xmin || p.x > xmax || p.y < ymin || p.y > ymax,
   ).length;
   $("surface-note").textContent =
-    `Sampled loss ${fmt(grid.min)} to ${fmt(grid.max)} · ${grid.invalid} undefined cells · ${outside} selected-trace points outside the plot. Colors and contours use log(1 + f − sampled minimum).`;
+    `Heights run from ${fmt(grid.min)} to ${fmt(grid.max)}, squashed so you can see both ends. ${grid.invalid || "None"} of the 4,096 dots couldn’t be worked out, and ${outside || "none"} of this walker’s steps are off the map.`;
   canvas.setAttribute(
     "aria-label",
     `Loss landscape x ${xmin} to ${xmax}, y ${ymin} to ${ymax}. ${names[$("method").value]} at x ${fmt(inspected.x)}, y ${fmt(inspected.y)}, loss ${fmt(inspected.value)}. Click to choose a starting point; arrows adjust start; Enter runs.`,
@@ -565,7 +562,7 @@ function drawLoss() {
         y1: y,
         x2: 500,
         y2: y,
-        stroke: "#403648",
+        stroke: "#a9cdf0",
         "stroke-width": 1,
       }),
       svg("text", { x: 52, y: y + 3, "text-anchor": "end" }, fmt(value)),
@@ -584,7 +581,7 @@ function drawLoss() {
           .join(" "),
         fill: "none",
         stroke: colors[r.method],
-        "stroke-width": r.method === $("method").value ? 2.4 : 1.4,
+        "stroke-width": r.method === $("method").value ? 5 : 2.5,
         opacity: r.method === $("method").value ? 1 : 0.65,
       }),
     );
@@ -592,7 +589,7 @@ function drawLoss() {
     svg("circle", {
       cx: px(inspected.iteration),
       cy: py(inspected.value),
-      r: 4,
+      r: 9,
       fill: colors[$("method").value],
       stroke: "white",
       "stroke-width": 2,
@@ -682,7 +679,7 @@ $("landscape").addEventListener("keydown", (event) => {
     Math.min(100, Number($("y").value) + dy * (b[3] - b[2]) * 0.01),
   ).toFixed(6);
   $("status").textContent =
-    `Pending start: (${$("x").value}, ${$("y").value}). Press Enter to run.`;
+    `Starting from ${$("x").value}, ${$("y").value}. Press Enter to go.`;
 });
 $("save").addEventListener("click", () =>
   download(
@@ -798,8 +795,8 @@ for (const mode of ["relief", "contour"])
     $("view-contour").setAttribute("aria-pressed", String(mode === "contour"));
     $("graph-instruction").textContent =
       mode === "relief"
-        ? "Drag to rotate · Home to reset"
-        : "Click to set start · Enter to run";
+        ? "Drag to turn it round"
+        : "Press anywhere to start from there";
     if (mode === "relief") relief.draw();
     else drawLandscape();
   };
@@ -842,7 +839,7 @@ function showHistory() {
   $("history-list").replaceChildren();
   if (!items.length)
     $("history-list").append(
-      el("p", "No saved studies. Keep a completed run from Analysis.", "hint"),
+      el("p", "Nothing kept yet. You can keep one from Look closer.", "hint"),
     );
   for (const entry of items) {
     if (!entry || typeof entry !== "object" || typeof entry.digest !== "string")
@@ -851,12 +848,12 @@ function showHistory() {
     const formula = entry.input?.formula || "";
     const preview =
       formula === presets.adsorption.formula
-        ? "14 observations · monomolecular adsorption"
+        ? "A curve through 14 measurements"
         : formula.length > 120
           ? formula.slice(0, 120) + "…"
           : formula;
     button.append(
-      el("strong", entry.name || "Custom study"),
+      el("strong", entry.name || "One of yours"),
       el("span", entry.createdAt),
       el("span", preview),
     );
@@ -867,7 +864,9 @@ function showHistory() {
         const digest = await inputDigest(input);
         if (generation !== runGeneration) return;
         if (digest !== entry.digest)
-          throw Error("Stored study failed its integrity check.");
+          throw Error(
+            "That one’s been changed since it was saved, so it won’t open.",
+          );
         load(input);
         run();
         closePanel($("history-panel"));
@@ -896,42 +895,19 @@ $("keep").onclick = async () => {
       engine: "2.0.0",
       name:
         key === "adsorption"
-          ? "NIST adsorption"
+          ? "Real measurements"
           : key === "valley"
-            ? "Rosenbrock"
-            : key || "Custom study",
+            ? "The bent valley"
+            : key || "One of yours",
     });
     localStorage.setItem(HISTORY, JSON.stringify(items.slice(0, 12)));
     showHistory();
-    $("keep").textContent = "Study saved";
+    $("keep").textContent = "Kept";
   } catch {
-    $("keep").textContent = "Storage unavailable";
+    $("keep").textContent = "This browser won’t keep it";
   }
 };
 $("history-open").addEventListener("click", showHistory);
-let heroVisible = true,
-  moving = !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  lastFrame = 0;
-const motionButton = $("motion-toggle");
-motionButton.textContent = moving ? "Pause motion" : "Motion off";
-motionButton.setAttribute("aria-pressed", String(!moving));
-motionButton.onclick = () => {
-  moving = !moving;
-  motionButton.textContent = moving ? "Pause motion" : "Resume motion";
-  motionButton.setAttribute("aria-pressed", String(!moving));
-};
-new IntersectionObserver((entries) => {
-  heroVisible = entries[0].isIntersecting;
-}).observe($("hero-relief"));
-function drift(time) {
-  if (moving && heroVisible && !document.hidden && time - lastFrame > 80) {
-    hero.yaw = -0.63 + Math.sin(time / 14000) * 0.16;
-    hero.draw();
-    lastFrame = time;
-  }
-  requestAnimationFrame(drift);
-}
-requestAnimationFrame(drift);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
 });
@@ -940,5 +916,4 @@ run();
 document.fonts.ready.then(() => {
   drawLandscape();
   relief.draw();
-  hero.draw();
 });

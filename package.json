@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check core.js && node --check app.js && node --check worker.js && node --check surface3d.js && node --check nist.js",
+    "check": "node --check core.js && node --check app.js && node --check worker.js && node --check surface3d.js && node --check nist.js && node --check digits/net.js",
     "benchmark": "node scripts/benchmark.mjs"
   }
 }

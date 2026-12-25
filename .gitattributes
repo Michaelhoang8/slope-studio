@@ -1,8 +1,11 @@
 * text=auto eol=lf
 # Preserve source data and font licenses byte-for-byte, including upstream whitespace.
 *.dat -text whitespace=-blank-at-eol,cr-at-eol
-assets/fonts/*-OFL.txt -text whitespace=-blank-at-eol
+*OFL.txt -text -whitespace
 *.ttf binary
 *.jpg binary
 *.png binary
 docs/validation/benchmark.json linguist-generated=true
+*.woff2 binary
+*.webp binary
+*.bin binary

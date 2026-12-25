@@ -3,72 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Slope Studio</title>
+    <title>Which way is down?</title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <header class="masthead">
-      <a class="brand" href="#"
-        >Slope Studio<span class="brand-mark" aria-hidden="true">∿</span></a
-      >
-      <nav>
-        <button id="history-open">Saved studies</button
-        ><a href="#workspace">Open workspace</a>
-      </nav>
+    <header>
+      <div class="label">
+        <h1>Which way is down?</h1>
+        <p>
+          Four walkers in thick fog, all trying to reach the lowest point. They
+          can only feel the slope under their feet. This is how a computer finds
+          the best answer to almost anything.
+        </p>
+      </div>
     </header>
-    <section class="title-page">
-      <canvas id="hero-relief" aria-hidden="true"></canvas>
-      <div class="hero-type">
-        <span class="eyebrow">Numerical optimization</span>
-        <h1>Slope<br /><em>Studio</em></h1>
-      </div>
-      <div class="title-bottom">
-        <span>Gradient · Momentum · Adam · BFGS</span
-        ><button id="motion-toggle" aria-pressed="false">Pause motion</button
-        ><a href="#studies">Choose a study</a>
-      </div>
-    </section>
-    <section id="studies" class="studies" aria-label="Studies">
-      <div class="section-heading">
-        <h2>Studies</h2>
-        <span>Analytic functions &amp; observed data</span>
-      </div>
-      <div class="study-grid">
-        <button class="study-card valley-card" data-study="valley">
-          <span class="study-art contour-art" aria-hidden="true"></span
-          ><span class="study-category">Analytic benchmark</span
-          ><strong>Rosenbrock</strong><span>Curved valley · 2 variables</span>
-        </button>
-        <button class="study-card nist-card" data-study="adsorption">
-          <span class="study-art dot-art" aria-hidden="true"></span
-          ><span class="study-category">NIST observed data</span
-          ><strong>Adsorption</strong
-          ><span>14 observations · certified solution</span>
-        </button>
-        <button class="study-card ripple-card" data-study="ripples">
-          <span class="study-art ripple-art" aria-hidden="true"></span
-          ><span class="study-category">Nonconvex surface</span
-          ><strong>Ripples</strong
-          ><span>Local minima · oscillating curvature</span>
-        </button>
-      </div>
+    <section id="studies" class="studies" aria-label="Pick some ground">
+      <button data-study="adsorption">Real measurements</button
+      ><button data-study="valley">The bent valley</button
+      ><button data-study="ripples">All bumps</button
+      ><button id="settings-open" aria-haspopup="dialog">Make your own</button
+      ><button id="history-open">Ones you kept</button
+      ><a href="/digits">Teach it to read</a>
     </section>
     <main id="workspace">
       <div class="workspace-top">
-        <div>
-          <span class="app-name">Slope Studio</span
-          ><span id="formula-display"></span>
-        </div>
+        <span id="formula-display"></span>
         <div class="toolbar">
-          <div class="view-tabs" role="group" aria-label="Surface view">
-            <button id="view-relief" aria-pressed="true">Relief</button
-            ><button id="view-contour" aria-pressed="false">Contours</button>
+          <div class="view-tabs" role="group" aria-label="How to look at it">
+            <button id="view-relief" aria-pressed="true">Hills</button
+            ><button id="view-contour" aria-pressed="false">Map</button>
           </div>
-          <button id="analysis-open">Analysis</button
-          ><button id="settings-open" aria-haspopup="dialog">
-            Parameters <span aria-hidden="true">☷</span>
-          </button>
+          <button id="analysis-open">Look closer</button>
         </div>
       </div>
       <p id="status" role="status" aria-live="polite"></p>
@@ -80,7 +46,7 @@
             height="1040"
             tabindex="0"
             role="img"
-            aria-label="Three-dimensional sampled loss surface. Drag or use arrow keys to rotate; Home resets camera."
+            aria-label="The ground in three dimensions. Drag or use the arrow keys to turn it; Home puts it back."
           ></canvas>
           <canvas
             id="landscape"
@@ -89,25 +55,25 @@
             height="1040"
             tabindex="0"
             role="img"
-            aria-label="Loss landscape. Click to choose a starting point; arrows adjust it and Enter runs."
+            aria-label="A map of the ground. Press to choose where to start; arrows move the start and Enter goes."
           ></canvas>
           <div id="legend" class="legend"></div>
           <span id="graph-instruction" class="graph-instruction"
-            >Drag to rotate · Home to reset</span
+            >Drag to turn it round</span
           >
         </div>
         <div class="transport">
           <button id="play">Play</button
           ><label class="method-label"
-            ><span class="sr-only">Optimizer</span
+            ><span class="sr-only">Walker</span
             ><select id="method">
-              <option value="gradient">Gradient descent</option>
-              <option value="momentum">Momentum</option>
-              <option value="adam">Adam</option>
-              <option value="bfgs">BFGS + line search</option>
+              <option value="gradient">Straight downhill</option>
+              <option value="momentum">Keep rolling</option>
+              <option value="adam">Watch your step</option>
+              <option value="bfgs">Read the land</option>
             </select></label
           ><label class="scrubber"
-            ><span class="sr-only">Iteration</span
+            ><span class="sr-only">Step</span
             ><input id="step" type="range" min="0" value="0" /></label
           ><span id="iteration"></span>
         </div>
@@ -116,26 +82,22 @@
     </main>
     <dialog id="settings-panel" aria-labelledby="settings-title">
       <div class="panel-heading">
-        <h2 id="settings-title">Parameters</h2>
-        <button data-close="settings-panel" aria-label="Close parameters">
-          ×
-        </button>
+        <h2 id="settings-title">Make your own</h2>
+        <button data-close="settings-panel" aria-label="Close">×</button>
       </div>
       <form id="form">
         <div class="formula-row">
           <label
-            >Function<select id="preset">
-              <option value="adsorption">
-                NIST adsorption / observed data
-              </option>
-              <option value="valley">Rosenbrock valley</option>
-              <option value="bowl">Anisotropic bowl</option>
-              <option value="ripples">Rippled surface</option>
-              <option value="saddle">Stationary saddle</option>
-              <option value="custom">Custom experiment</option>
+            >Ground<select id="preset">
+              <option value="adsorption">Real measurements</option>
+              <option value="valley">The bent valley</option>
+              <option value="bowl">A stretched bowl</option>
+              <option value="ripples">All bumps</option>
+              <option value="saddle">A saddle</option>
+              <option value="custom">Your own</option>
             </select></label
           ><label class="wide"
-            >f(x, y)<input
+            >Height, from x and y<input
               id="formula"
               spellcheck="false"
               maxlength="10000"
@@ -160,7 +122,7 @@
               step="any"
               required /></label
           ><label
-            >First-order learning rate<input
+            >Stride<input
               id="rate"
               type="number"
               min="0.000001"
@@ -168,19 +130,19 @@
               step="any"
               required /></label
           ><label
-            >Steps<input
+            >Most steps<input
               id="steps"
               type="number"
               min="1"
               max="2000"
               required /></label
-          ><button id="run" class="primary">Run</button>
+          ><button id="run" class="primary">Go</button>
         </div>
         <details>
-          <summary>Numerics &amp; plot bounds</summary>
+          <summary>Edges of the map, and when to stop</summary>
           <div class="controls">
             <label
-              >Gradient clip norm / 0 = off<input
+              >Longest pull (0 for no limit)<input
                 id="clip"
                 type="number"
                 min="0"
@@ -188,7 +150,7 @@
                 step="any"
                 value="0" /></label
             ><label
-              >Gradient tolerance<input
+              >How flat counts as level<input
                 id="tolerance"
                 type="number"
                 min="0.000000000001"
@@ -196,28 +158,28 @@
                 step="any"
                 value="0.000001" /></label
             ><label
-              >x minimum<input
+              >Left edge<input
                 id="xmin"
                 type="number"
                 min="-100"
                 max="100"
                 step="any" /></label
             ><label
-              >x maximum<input
+              >Right edge<input
                 id="xmax"
                 type="number"
                 min="-100"
                 max="100"
                 step="any" /></label
             ><label
-              >y minimum<input
+              >Bottom edge<input
                 id="ymin"
                 type="number"
                 min="-100"
                 max="100"
                 step="any" /></label
             ><label
-              >y maximum<input
+              >Top edge<input
                 id="ymax"
                 type="number"
                 min="-100"
@@ -228,121 +190,116 @@
         </details>
       </form>
       <div class="file-actions">
-        <button id="open">Open experiment</button
-        ><button id="save">Save experiment</button
+        <button id="open">Open a saved file</button
+        ><button id="save">Save as a file</button
         ><input id="file" type="file" accept=".json" hidden />
       </div>
       <details>
-        <summary>Syntax and numerical methods</summary>
+        <summary>What you can write, and how they walk</summary>
         <p>
-          Use x, y, numbers, + − * /, parentheses, integer powers ^0 through ^8,
-          and sin, cos, exp, log, sqrt. Unary minus follows conventional power
-          precedence: -x^2 means -(x^2). No code evaluation or arbitrary
-          functions.
+          You can use x, y, numbers, + − * /, brackets, powers from ^0 to ^8,
+          and sin, cos, exp, log and sqrt. It’s read as maths and never run as
+          code.
         </p>
         <p>
-          Gradient descent uses the raw gradient. Momentum uses v ← 0.9v + g.
-          Adam uses β₁ = 0.9, β₂ = 0.999, bias correction, and ε = 10⁻⁸.
-          Optional norm clipping applies before optimizer state updates;
-          recorded gradients remain unclipped. BFGS uses an inverse-Hessian
-          approximation and Armijo line search with an initial step of one; it
-          does not use the shared fixed rate or clipping. There is no stochastic
-          sampling or constraint projection.
+          <b>Straight downhill</b> takes a step the way the ground slopes.
+          <b>Keep rolling</b> adds nine tenths of its last step (momentum).
+          <b>Watch your step</b> shortens its stride where it’s been steep
+          (Adam). <b>Read the land</b> builds up a picture of how the ground
+          bends and checks each step really goes down before taking it (BFGS).
+          The first three share the stride you set. The last picks its own.
         </p>
         <p>
-          The surface is a 64 × 64 grid of cell-center samples with a
-          log-compressed color range. Undefined samples are gray. Runs stop at
-          the step budget, gradient tolerance, invalid arithmetic, or
-          coordinates outside ±10⁶. sqrt at zero is rejected for gradient
-          evaluation because its local derivative is not finite.
+          The ground is drawn from 64 by 64 dots. Grey means the sum has no
+          answer there. A walk ends when the steps run out, the ground is level,
+          or the sums stop making sense.
         </p>
       </details>
     </dialog>
     <dialog id="analysis-panel" aria-labelledby="analysis-title">
       <div class="panel-heading">
-        <h2 id="analysis-title">Analysis</h2>
-        <button data-close="analysis-panel" aria-label="Close analysis">
-          ×
-        </button>
+        <h2 id="analysis-title">Look closer</h2>
+        <button data-close="analysis-panel" aria-label="Close">×</button>
       </div>
-      <h3>Loss by iteration</h3>
+      <h3>How high they were at each step</h3>
       <svg
         id="loss"
-        viewBox="0 0 520 350"
+        viewBox="-34 0 554 350"
         role="img"
-        aria-label="Optimizer loss histories"
+        aria-label="Height at each step for the four walkers"
       ></svg>
       <p class="hint">
-        Scale: sign(f) × log(1 + |f|). First-order methods share a fixed rate;
-        BFGS chooses its step by line search.
+        The scale is squashed so you can see both ends. The first three use your
+        stride. Read the land picks its own.
       </p>
       <div id="comparison" class="scroll"></div>
       <section id="nist-study" hidden>
-        <h3>Observed data</h3>
+        <h3>The 14 measurements</h3>
         <svg
           id="fit"
           viewBox="0 0 520 280"
           role="img"
-          aria-label="Observed NIST volumes and fitted adsorption curve"
+          aria-label="Fourteen measured points and the curve this walker has found"
         ></svg>
         <div id="fit-values" class="point"></div>
         <p class="hint">
-          NIST Misra1a · x = b₁ / 100 · y = b₂ × 10,000. Objective = residual
-          sum of squares / 10,000. This is a numerical reference study.
+          Pressure and volume from a lab experiment, published by the US
+          standards institute along with the right answer, so programs like this
+          can be checked. The walkers are looking for the curve that misses the
+          points by the least.
         </p>
         <a
           href="https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Misra1a.dat"
           target="_blank"
           rel="noreferrer"
-          >Original NIST data</a
+          >The original measurements</a
         >
       </section>
-      <h3>Selected point</h3>
+      <h3>Where this walker is now</h3>
       <p class="hint">
-        Gradient tolerance checks stationarity, not whether the point is a
-        minimum.
+        Level ground isn’t always the bottom. It could be the top of a hill or
+        the middle of a saddle.
       </p>
       <details>
-        <summary>Numerical gradient cross-check</summary>
+        <summary>Is the slope right?</summary>
         <div id="checks" class="scroll"></div>
         <p class="hint">
-          Central differences use h = 10⁻⁵ × max(1, |coordinate|). Agreement is
-          diagnostic; cancellation and invalid neighboring points can limit it.
+          “Worked backwards” follows the sum back from the answer. “Measured”
+          nudges x and y a hair each way and sees what changes. They should
+          agree.
         </p>
       </details>
       <details>
-        <summary>Derivative tape</summary>
+        <summary>How it worked out the slope</summary>
         <p class="hint">
-          Forward values flow through the tape; the output adjoint starts at
-          one. Each reverse edge adds upstream adjoint × local derivative to its
-          input. Shared x/y nodes accumulate every contribution.
+          The sum is done one line at a time. Then it goes back up the list,
+          handing each line its share of the blame. The slopes are what x and y
+          end up with.
         </p>
         <div id="tape" class="scroll"></div>
       </details>
       <details>
-        <summary>Plot details</summary>
+        <summary>About the picture</summary>
         <p id="surface-note" class="hint"></p>
         <p class="hint">
-          In Contours, arrow keys move the starting point by 1% of the plot
-          span; Enter runs. Trajectories outside the bounds are clipped.
+          On the map, the arrow keys move the start and Enter goes. Steps that
+          leave the map aren’t drawn.
         </p>
       </details>
       <div class="file-actions">
-        <button id="keep">Keep study</button>
-        <button id="png">Save plot PNG</button
-        ><button id="export">Evidence JSON</button
-        ><button id="csv">Trace CSV</button>
+        <button id="keep">Keep this one</button>
+        <button id="png">Save the picture</button
+        ><button id="export">Save everything</button
+        ><button id="csv">Save every step</button>
       </div>
     </dialog>
     <dialog id="history-panel" aria-labelledby="history-title">
       <div class="panel-heading">
-        <h2 id="history-title">Saved studies</h2>
-        <button data-close="history-panel" aria-label="Close saved studies">
-          ×
-        </button>
+        <h2 id="history-title">Ones you kept</h2>
+        <button data-close="history-panel" aria-label="Close">×</button>
       </div>
       <p class="hint">
-        Saved on this browser. Opening a study recomputes its results.
+        Kept in this browser only. Opening one works it all out again.
       </p>
       <div id="history-list"></div>
       <p id="history-status" role="status"></p>

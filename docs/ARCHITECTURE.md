@@ -1,10 +1,10 @@
-# Architecture and walkthrough
+# How it works
 
 A run terminates any prior worker, disables result actions, and submits a settings snapshot to worker.js. The worker validates, compiles, computes four traces, and samples the loss surface through core.js. The UI renders the completed result. Errors leave the previous surface visible with an explicit error and disabled result exports.
 
 surface3d.js is an original Canvas triangle renderer, separate from the derivative engine. app.js draws contours, fits and loss history, safe-text tables and native dialog drawers. Fonts are bundled locally.
 
-The complete interface, including study selection, uses dark forest surfaces. Manrope covers controls and plotted labels; Instrument Serif supplies display titles. Their publisher OFL notices and exact font hashes are in `assets/fonts/`. Canvas labels redraw after the local fonts load. Theme changes do not alter derivative evaluation, objective sampling, optimization traces or NIST data.
+Canvas labels redraw after the local fonts load.
 
 ## State
 
@@ -16,14 +16,8 @@ Local history keeps at most 12 settings snapshots with actual UTC timestamps and
 
 Node tests check independent derivative identities, exact updates, numerical boundaries and certified-fit agreement. Python HTTP tests exercise the actual allowlisted server, Host validation, CSP and HEAD behavior. The benchmark retains five complete deterministic studies with input hashes and execution time, without claiming speed rankings.
 
-A separate Python oracle parses original NIST observations, independently differentiates the loss and reconciles every adsorption trace point. [Browser checks](validation/browser-qa.md) exercise actual controls, storage, output states, errors and responsive layouts.
+A separate Python oracle parses original NIST observations, independently differentiates the loss and reconciles every adsorption trace point.
 
-## Discussing the project
+## The digit page
 
-“I built a workbench to make numerical optimization inspectable. You can enter a mathematical expression, compare four methods, and examine the derivatives behind each step. I added a real NIST dataset with certified parameters so I could check the result against an external reference, then wrote a separate Python calculation to verify the JavaScript traces.”
-
-Demonstrate Adsorption's final BFGS step and fitted curve. Explain parameter scaling and line search versus a fixed rate. Switch to the stationary saddle to demonstrate that zero gradient alone does not prove a minimum.
-
-A concrete debugging example: at the coordinate boundary, a tiny proposal rounded back to the same point and initially passed Armijo through floating-point equality. Rejecting unchanged proposals produces a bounded search stop. A retained test checks finite history and bounded evaluations.
-
-Describe its scope as a browser-based two-variable workbench and local verifier, rather than a clinical product or production production system.
+`digits/net.py` is the whole network and everything that teaches it: two layers of sliding patterns, a layer that adds up, the sums run backwards, and four ways of taking a step. NumPy does the arithmetic and nothing else. `digits/train.py` gives the lessons, `digits/pack.py` shrinks ten snapshots of the winner to two bytes a number, and `digits/net.js` runs them in the browser. The learning rate and the winner were both picked on 5,000 practice pictures held back from the lessons. The 10,000 exam pictures were only ever used for marking.
