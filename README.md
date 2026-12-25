@@ -75,6 +75,6 @@ python scripts/verify_nist.py
 - The copy in the browser has to say the same as the Python one about every exam picture on the page.
 - For the hills, a separate Python script reads NIST's own file and redoes all 1,528 points on the way down.
 
-## Licences
+## Credits
 
-Code: [MIT](LICENSE). Digits: MNIST, by Yann LeCun, Corinna Cortes and Christopher Burges, from NIST's collections. Measurements: NIST. Fonts: Playpen Sans and Andika, OFL. [Details](THIRD_PARTY.md).
+Digits: MNIST, by Yann LeCun, Corinna Cortes and Christopher Burges, from NIST's collections. Measurements: NIST. Fonts: Playpen Sans and Andika, OFL. [Details](THIRD_PARTY.md).
